@@ -1,0 +1,14 @@
+{
+  "repo": "Vincentwei1021/video-shotcraft",
+  "composition": "LabPromo",
+  "shotRecipesUsed": [
+    "blur-slide (PaperTitleCard letterpress opening)",
+    "card-flip-reveal (2.5D perspective Y-axis card flip)",
+    "DigitRoll + FlashCut (odometer metric lockup + bright-field cuts)"
+  ],
+  "cardCount": 124,
+  "styleCount": 150,
+  "durationSec": 6.5,
+  "fps": 30,
+  "resolution": "1280x720"
+}

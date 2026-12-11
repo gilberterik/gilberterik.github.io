@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/texas-outline.svg" type="image/svg+xml">
+  <title>Winter Board Game Shelf & Picker | gilberterik.github.io</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2e3047;
+      --text: #e2e4ef;
+      --muted: #7c80a0;
+      --accent: #5b8af0;
+      --accent-hover: #7aa0f5;
+      --good: #4caf8a;
+      --warn: #e8a245;
+      --bad: #e05252;
+      --row-hover: #1f2235;
+      --exp-bg: #13161f;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+    .count {
+      background: var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* ── Controls bar ───────────────────────────────────────────────────── */
+    .controls-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      position: relative;
+    }
+    .bar-right {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      margin-left: auto;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ctrl > label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"] { min-width: 240px; }
+    input[type="number"] { width: 80px; }
+    input[type="text"]:focus,
+    input[type="number"]:focus { border-color: var(--accent); }
+
+    .rank-range { display: flex; align-items: center; gap: 6px; }
+    .rank-range > span { color: var(--muted); font-size: 12px; }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+      user-select: none;
+      padding-bottom: 2px;
+    }
+    .toggle-label input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ── Utility buttons ────────────────────────────────────────────────── */
+    .icon-btn, .clear-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .icon-btn:hover, .clear-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .icon-btn.active { border-color: var(--accent); color: var(--accent); }
+    /* dot indicator when tray filter is active */
+    .icon-btn.has-filter::after {
+      content: '';
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-left: 6px;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+    }
+
+    /* ── Column picker popover ──────────────────────────────────────────── */
+    .col-btn-wrap { position: relative; }
+    .col-picker {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 0;
+      z-index: 200;
+      min-width: 170px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    .col-picker.open { display: block; }
+    .picker-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      padding: 4px 14px 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .col-picker-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      user-select: none;
+    }
+    .col-picker-item:hover { background: var(--row-hover); }
+    .col-picker-item.disabled { opacity: 0.4; cursor: default; }
+    .col-picker-item input[type=checkbox] {
+      width: 15px; height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ── Filter tray (collapsible) ──────────────────────────────────────── */
+    .filter-tray {
+      overflow: hidden;
+      max-height: 0;
+      background: var(--surface);
+      border-bottom: 1px solid transparent;
+      transition: max-height 0.28s ease, border-color 0.28s;
+    }
+    .filter-tray.open {
+      max-height: 140px;
+      border-bottom-color: var(--border);
+    }
+    .tray-inner {
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-end;
+    }
+
+    /* ── Dual range slider ──────────────────────────────────────────────── */
+    .dual-range-wrap { display: flex; flex-direction: column; gap: 5px; }
+    .dual-range-wrap > label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .range-val { color: var(--text); font-weight: 500; text-transform: none; letter-spacing: 0; }
+    .dual-range {
+      position: relative;
+      width: 220px;
+      height: 28px;
+    }
+    .dual-range-track {
+      position: absolute;
+      top: 50%; transform: translateY(-50%);
+      left: 8px; right: 8px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .dual-range-fill {
+      position: absolute;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .dual-range input[type=range] {
+      position: absolute;
+      width: 100%; top: 0; left: 0;
+      appearance: none; -webkit-appearance: none;
+      background: transparent;
+      pointer-events: none;
+      margin: 0; height: 28px;
+    }
+    .dual-range input[type=range]::-webkit-slider-runnable-track { background: transparent; height: 4px; }
+    .dual-range input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      pointer-events: all;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+      margin-top: -6px;
+    }
+    .dual-range input[type=range]:focus { outline: none; }
+    .dual-range input[type=range]:focus::-webkit-slider-thumb {
+      box-shadow: 0 0 0 3px rgba(91,138,240,0.3);
+    }
+    .dual-range input[type=range]::-moz-range-thumb {
+      pointer-events: all;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+    #weightMin { z-index: 3; }
+    #weightMax { z-index: 4; }
+
+    /* ── Status bar ─────────────────────────────────────────────────────── */
+    .status-bar {
+      padding: 7px 24px;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sort-hint { font-size: 11px; opacity: 0.55; }
+
+    /* ── Load prompt ────────────────────────────────────────────────────── */
+    .load-prompt {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      margin: 40px auto;
+      max-width: 480px;
+      padding: 40px;
+      text-align: center;
+    }
+    .load-prompt p { color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+    .file-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .file-btn:hover { background: var(--accent-hover); }
+    #fileInput { display: none; }
+
+    /* ── Table ──────────────────────────────────────────────────────────── */
+    #tableWrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 12px;
+      text-align: left;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+    }
+    thead th.sortable { cursor: pointer; user-select: none; }
+    thead th.sortable:hover { color: var(--text); }
+    thead th.sorted { color: var(--accent); }
+    .sort-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .sort-arrow { margin-left: 2px; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    tbody tr:hover { background: var(--row-hover); }
+    tbody tr.exp-row { background: var(--exp-bg); }
+    tbody tr.exp-row:hover { background: var(--row-hover); }
+    tbody td { padding: 9px 12px; vertical-align: middle; }
+
+    td.name-cell { max-width: 300px; }
+    td.name-cell a { color: var(--text); text-decoration: none; font-weight: 500; }
+    td.name-cell a:hover { color: var(--accent); }
+    .exp-indent { color: var(--muted); margin-right: 6px; font-size: 12px; }
+
+    .best-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .player-tag {
+      font-size: 11px; font-weight: 600;
+      padding: 2px 7px; border-radius: 4px;
+      background: var(--border); color: var(--muted);
+    }
+    .player-tag.best { background: rgba(92,138,240,0.18); color: var(--accent); }
+    .player-tag.match { background: rgba(76,175,138,0.22); color: var(--good); }
+
+    .rating { font-weight: 600; font-size: 13px; }
+    .rating.high { color: var(--good); }
+    .rating.mid  { color: var(--warn); }
+    .rating.low  { color: var(--bad); }
+    .rating.none { color: var(--muted); font-weight: normal; }
+
+    .weight-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    .plays-badge { font-size: 12px; color: var(--muted); }
+    .plays-badge.has-plays { color: var(--text); }
+
+    .empty-state { text-align: center; padding: 60px 24px; color: var(--muted); }
+    .empty-state p { margin-top: 8px; font-size: 13px; }
+
+    .site-mini-nav {
+      background: #0b101b;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .site-mini-nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .site-mini-nav a:hover { color: var(--text); }
+    .site-mini-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text) !important; font-weight: 700 !important; }
+    .site-mini-brand img { width: 18px; height: 18px; }
+    .site-mini-links { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    /* Winter Game Night Picker */
+    .picker-panel {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(91, 138, 240, 0.09));
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+    .picker-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .picker-title-wrap h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .picker-title-wrap p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .picker-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .picker-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .picker-select:focus { border-color: var(--accent); }
+    .roll-btn {
+      background: #f59e0b;
+      color: #0b101b;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .roll-btn:hover { background: #fbbf24; }
+    .picks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .pick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pick-card a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .pick-card a:hover { color: var(--accent); }
+    .pick-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pick-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+  </style>
+
+</head>
+<body>
+
+<nav class="site-mini-nav" aria-label="Site navigation">
+  <a class="site-mini-brand" href="../">
+    <img src="../assets/texas-outline.svg" alt="Texas silhouette">
+    <span>&larr; gilberterik.github.io</span>
+  </a>
+  <div class="site-mini-links">
+    <a href="../kitchen/">Kitchen</a>
+    <a href="../tools/cant-stop/">Can&rsquo;t Stop</a>
+    <a href="../tools/wordle/">Wordle</a>
+    <a href="../tools/pips/">Pips</a>
+    <a href="../motion-lab/">Motion Lab</a>
+    <a href="../escape-the-chat-bubble/">AI Craft</a>
+  </div>
+</nav>
+
+<header>
+  <h1>Winter Board Game Shelf &amp; Night Picker</h1>
+  <span class="count" id="headerCount">—</span>
+</header>
+
+<section class="picker-panel" aria-label="Winter Game Night Picker">
+  <div class="picker-top">
+    <div class="picker-title-wrap">
+      <h2>Winter Game Night Picker</h2>
+      <p>Dial in tonight&rsquo;s headcount, time budget, and crunchiness—then roll 3 standalone picks from the shelf.</p>
+    </div>
+    <div class="picker-filters">
+      <div class="ctrl">
+        <label for="pickPlayers">Players</label>
+        <select id="pickPlayers" class="picker-select">
+          <option value="any">Any</option>
+          <option value="2">2 players</option>
+          <option value="3">3 players</option>
+          <option value="4" selected>4 players</option>
+          <option value="5">5 players</option>
+          <option value="6">6+ players</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="pickTime">Time</label>
+        <select id="pickTime" class="picker-select">
+          <option value="any">Any</option>
+          <option value="30">&le; 30 min</option>
+          <option value="60" selected>&le; 60 min</option>
+          <option value="90plus">90+ min</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="pickWeight">Weight</label>
+        <select id="pickWeight" class="picker-select">
+          <option value="any">Any</option>
+          <option value="light">Light (&lt; 2.0)</option>
+          <option value="medium">Medium (2.0 – 3.2)</option>
+          <option value="heavy">Heavy (3.2+)</option>
+        </select>
+      </div>
+      <button type="button" id="rollPicksBtn" class="roll-btn">Roll 3 Picks</button>
+    </div>
+  </div>
+  <div class="picks-grid" id="picksGrid"></div>
+</section>
+
+<!-- Always-visible filter bar -->
+<div class="controls-bar">
+  <div class="ctrl">
+    <label>Best player count</label>
+    <input type="number" id="playerFilter" placeholder="e.g. 3" min="1" max="20">
+  </div>
+  <div class="ctrl">
+    <label>My rating ≥</label>
+    <input type="number" id="myRatingMin" placeholder="0 – 10" min="0" max="10" step="0.5">
+  </div>
+  <div class="ctrl">
+    <label>BGG rank range</label>
+    <div class="rank-range">
+      <input type="number" id="rankMin" placeholder="from" min="1">
+      <span>–</span>
+      <input type="number" id="rankMax" placeholder="to" min="1">
+    </div>
+  </div>
+  <label class="toggle-label" style="padding-bottom:3px">
+    <input type="checkbox" id="showExpansions"> Group &amp; show expansions
+  </label>
+
+  <div class="bar-right">
+    <button class="icon-btn" id="trayBtn">Search &amp; Weight ▾</button>
+    <div class="col-btn-wrap">
+      <button class="icon-btn" id="colsBtn">Columns ⊞</button>
+      <div class="col-picker" id="colPicker"></div>
+    </div>
+    <button class="clear-btn" id="clearBtn">Clear</button>
+  </div>
+</div>
+
+<!-- Collapsible tray: search + weight slider -->
+<div class="filter-tray" id="filterTray">
+  <div class="tray-inner">
+    <div class="ctrl">
+      <label>Search by name</label>
+      <input type="text" id="searchInput" placeholder="Type a game title…" autocomplete="off">
+    </div>
+    <div class="dual-range-wrap">
+      <label>Weight (complexity) &nbsp;<span class="range-val" id="weightLabel">1.0 – 5.0</span></label>
+      <div class="dual-range">
+        <div class="dual-range-track">
+          <div class="dual-range-fill" id="weightFill"></div>
+        </div>
+        <input type="range" id="weightMin" min="1" max="5" step="0.1" value="1">
+        <input type="range" id="weightMax" min="1" max="5" step="0.1" value="5">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <span id="statusBar">Loading…</span>
+  <span class="sort-hint">Click column to sort · Shift+click to add secondary sort</span>
+</div>
+
+<div id="tableWrapper">
+  <div class="load-prompt" id="loadPrompt" style="display:none">
+    <p>No <code>collection.csv</code> found in the same folder.<br>
+       Serve this page from a local web server, or load the file manually:</p>
+    <label class="file-btn">
+      Choose collection.csv
+      <input type="file" id="fileInput" accept=".csv">
+    </label>
+  </div>
+  <table id="gameTable" style="display:none">
+    <thead><tr id="tableHead"></tr></thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  <div class="empty-state" id="emptyState" style="display:none">
+    <strong>No games match your filters.</strong>
+    <p>Try loosening the name, player count, or range filters.</p>
+  </div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────────────
+const LS_KEY = 'bgg-browser-v3';
+const W_LO = 1.0, W_HI = 5.0;
+
+// ── Column definitions ─────────────────────────────────────────────────────
+// Order here = order in table. id = visibility key, sortKey = sort system key.
+const TABLE_COLS = [
+  { id: 'rank',        label: 'BGG Rank',   sortKey: 'rank'      },
+  { id: 'year',        label: 'Year',        sortKey: 'year'      },
+  { id: 'name',        label: 'Name',        sortKey: 'name',      alwaysVis: true },
+  { id: 'players',     label: 'Players',     sortKey: null        },
+  { id: 'bestplayers', label: 'Best / Rec',  sortKey: null        },
+  { id: 'time',        label: 'Time',        sortKey: 'time'      },
+  { id: 'weight',      label: 'Weight',      sortKey: 'weight'    },
+  { id: 'bggrating',   label: 'BGG Rating',  sortKey: 'bggrating' },
+  { id: 'myrating',    label: 'My Rating',   sortKey: 'myrating'  },
+  { id: 'plays',       label: 'Plays',       sortKey: 'plays'     },
+];
+
+// Default sort direction per sortKey (1=asc, -1=desc)
+const DEFAULT_DIR = { bggrating: -1, myrating: -1, plays: -1, year: -1 };
+
+// ── State ──────────────────────────────────────────────────────────────────
+let allGames    = [];
+let sortKeys    = [{ col: 'rank', dir: 1 }]; // [{ col: sortKey, dir }], max 3
+let visibleCols = new Set(TABLE_COLS.map(c => c.id));
+let trayOpen    = false;
+let pickerOpen  = false;
+
+// ── DOM refs ───────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const searchInput  = $('searchInput');
+const playerFilter = $('playerFilter');
+const myRatingMin  = $('myRatingMin');
+const rankMinEl    = $('rankMin');
+const rankMaxEl    = $('rankMax');
+const weightMinEl  = $('weightMin');
+const weightMaxEl  = $('weightMax');
+const weightFill   = $('weightFill');
+const weightLabel  = $('weightLabel');
+const showExp      = $('showExpansions');
+const statusBar    = $('statusBar');
+const headerCount  = $('headerCount');
+const tableHead    = $('tableHead');
+const tableBody    = $('tableBody');
+const gameTable    = $('gameTable');
+const emptyState   = $('emptyState');
+const loadPrompt   = $('loadPrompt');
+const filterTray   = $('filterTray');
+const trayBtn      = $('trayBtn');
+const colsBtn      = $('colsBtn');
+const colPicker    = $('colPicker');
+
+// ── CSV parser ─────────────────────────────────────────────────────────────
+function parseCSV(text) {
+  const rows = [];
+  let i = 0, n = text.length;
+  while (i < n) {
+    const row = [];
+    while (i < n && text[i] !== '\n' && text[i] !== '\r') {
+      if (text[i] === '"') {
+        let f = ''; i++;
+        while (i < n) {
+          if (text[i] === '"' && text[i+1] === '"') { f += '"'; i += 2; }
+          else if (text[i] === '"') { i++; break; }
+          else f += text[i++];
+        }
+        row.push(f);
+        if (text[i] === ',') i++;
+      } else {
+        let f = '';
+        while (i < n && text[i] !== ',' && text[i] !== '\n' && text[i] !== '\r') f += text[i++];
+        row.push(f);
+        if (text[i] === ',') i++;
+      }
+    }
+    if (text[i] === '\r') i++;
+    if (text[i] === '\n') i++;
+    if (row.length > 1 || (row.length === 1 && row[0] !== '')) rows.push(row);
+  }
+  return rows;
+}
+
+// ── Data init ──────────────────────────────────────────────────────────────
+function initData(csvText) {
+  const rows = parseCSV(csvText);
+  if (rows.length < 2) return;
+  const hdr = rows[0];
+  const h = name => hdr.indexOf(name);
+  const C = {
+    name: h('objectname'), id: h('objectid'), rating: h('rating'),
+    numplays: h('numplays'), baverage: h('baverage'), avgweight: h('avgweight'),
+    rank: h('rank'), minplayers: h('minplayers'), maxplayers: h('maxplayers'),
+    playingtime: h('playingtime'), yearpublished: h('yearpublished'),
+    bggrecplayers: h('bggrecplayers'), bggbestplayers: h('bggbestplayers'),
+    itemtype: h('itemtype'),
+  };
+  allGames = rows.slice(1).map(r => ({
+    name:          r[C.name]          || '',
+    id:            r[C.id]            || '',
+    rating:        parseFloat(r[C.rating])      || 0,
+    numplays:      parseInt(r[C.numplays])      || 0,
+    baverage:      parseFloat(r[C.baverage])    || 0,
+    avgweight:     parseFloat(r[C.avgweight])   || 0,
+    rank:          parseInt(r[C.rank])          || 999999,
+    minplayers:    parseInt(r[C.minplayers])    || 0,
+    maxplayers:    parseInt(r[C.maxplayers])    || 0,
+    playingtime:   parseInt(r[C.playingtime])   || 0,
+    yearpublished: parseInt(r[C.yearpublished]) || 0,
+    bggrecplayers: r[C.bggrecplayers]           || '',
+    bggbestplayers:r[C.bggbestplayers]          || '',
+    itemtype:      r[C.itemtype]                || 'standalone',
+  }));
+  loadPrompt.style.display = 'none';
+  gameTable.style.display = 'table';
+  renderAll();
+}
+
+// ── CSV loading ────────────────────────────────────────────────────────────
+async function loadCSV() {
+  try {
+    const res = await fetch('collection.csv');
+    if (!res.ok) throw new Error();
+    initData(await res.text());
+  } catch {
+    loadPrompt.style.display = 'block';
+    statusBar.textContent = 'Could not auto-load collection.csv — choose the file manually.';
+  }
+}
+$('fileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => initData(ev.target.result);
+  reader.readAsText(file);
+});
+
+// ── LocalStorage ───────────────────────────────────────────────────────────
+function saveState() {
+  localStorage.setItem(LS_KEY, JSON.stringify({
+    search:      searchInput.value,
+    player:      playerFilter.value,
+    myRatingMin: myRatingMin.value,
+    rankMin:     rankMinEl.value,
+    rankMax:     rankMaxEl.value,
+    weightMin:   weightMinEl.value,
+    weightMax:   weightMaxEl.value,
+    showExp:     showExp.checked,
+    sortKeys,
+    visibleCols: [...visibleCols],
+    trayOpen,
+  }));
+}
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    if (s.search      != null) searchInput.value  = s.search;
+    if (s.player      != null) playerFilter.value = s.player;
+    if (s.myRatingMin != null) myRatingMin.value  = s.myRatingMin;
+    if (s.rankMin     != null) rankMinEl.value    = s.rankMin;
+    if (s.rankMax     != null) rankMaxEl.value    = s.rankMax;
+    if (s.weightMin   != null) weightMinEl.value  = s.weightMin;
+    if (s.weightMax   != null) weightMaxEl.value  = s.weightMax;
+    if (s.showExp     != null) showExp.checked    = s.showExp;
+    if (Array.isArray(s.sortKeys) && s.sortKeys.length) sortKeys = s.sortKeys;
+    if (Array.isArray(s.visibleCols)) {
+      visibleCols = new Set(s.visibleCols);
+      // Always keep alwaysVis columns
+      TABLE_COLS.filter(c => c.alwaysVis).forEach(c => visibleCols.add(c.id));
+    }
+    if (s.trayOpen) {
+      trayOpen = true;
+      filterTray.classList.add('open');
+      trayBtn.textContent = 'Search & Weight ▴';
+    }
+  } catch {}
+  syncRangeUI();
+}
+
+// ── Range slider helpers ───────────────────────────────────────────────────
+function syncRangeUI() {
+  const lo = (parseFloat(weightMinEl.value) - W_LO) / (W_HI - W_LO) * 100;
+  const hi = (parseFloat(weightMaxEl.value) - W_LO) / (W_HI - W_LO) * 100;
+  weightFill.style.left  = lo + '%';
+  weightFill.style.width = (hi - lo) + '%';
+  weightLabel.textContent =
+    `${parseFloat(weightMinEl.value).toFixed(1)} – ${parseFloat(weightMaxEl.value).toFixed(1)}`;
+  weightMinEl.style.zIndex = parseFloat(weightMinEl.value) >= W_HI ? 5 : 3;
+}
+
+// ── Column picker ──────────────────────────────────────────────────────────
+function renderColPicker() {
+  colPicker.innerHTML =
+    `<div class="picker-title">Show / hide columns</div>` +
+    TABLE_COLS.map(c => {
+      if (c.alwaysVis) {
+        return `<div class="col-picker-item disabled">
+          <input type="checkbox" checked disabled> ${c.label}
+        </div>`;
+      }
+      const chk = visibleCols.has(c.id) ? 'checked' : '';
+      return `<label class="col-picker-item">
+        <input type="checkbox" ${chk} data-col="${c.id}"> ${c.label}
+      </label>`;
+    }).join('');
+
+  colPicker.querySelectorAll('input[data-col]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      if (cb.checked) visibleCols.add(cb.dataset.col);
+      else            visibleCols.delete(cb.dataset.col);
+      saveState();
+      renderAll();
+    });
+  });
+}
+
+function openPicker() {
+  renderColPicker();
+  colPicker.classList.add('open');
+  colsBtn.classList.add('active');
+  pickerOpen = true;
+}
+function closePicker() {
+  colPicker.classList.remove('open');
+  colsBtn.classList.remove('active');
+  pickerOpen = false;
+}
+
+// ── Filtering ──────────────────────────────────────────────────────────────
+function getFiltered() {
+  const query      = searchInput.value.trim().toLowerCase();
+  const playerCt   = parseInt(playerFilter.value)  || null;
+  const myRatFloor = parseFloat(myRatingMin.value) || 0;
+  const rkMin      = parseInt(rankMinEl.value)     || 0;
+  const rkMax      = parseInt(rankMaxEl.value)     || 0;
+  const wMin       = parseFloat(weightMinEl.value);
+  const wMax       = parseFloat(weightMaxEl.value);
+  const showExps   = showExp.checked;
+
+  return allGames.filter(g => {
+    if (!showExps && g.itemtype === 'expansion') return false;
+    if (query && !g.name.toLowerCase().includes(query)) return false;
+    if (playerCt !== null) {
+      const best = g.bggbestplayers.split(',').map(s => parseInt(s)).filter(n => !isNaN(n));
+      if (!best.includes(playerCt)) return false;
+    }
+    if (myRatFloor > 0 && (!g.rating || g.rating < myRatFloor)) return false;
+    if (rkMin > 0 || rkMax > 0) {
+      if (g.rank >= 999999) return false;
+      if (rkMin > 0 && g.rank < rkMin) return false;
+      if (rkMax > 0 && g.rank > rkMax) return false;
+    }
+    if (wMin > W_LO && g.avgweight === 0) return false;
+    if (g.avgweight > 0 && (g.avgweight < wMin || g.avgweight > wMax)) return false;
+    return true;
+  });
+}
+
+// ── Multi-column sort ──────────────────────────────────────────────────────
+function getVal(g, col) {
+  switch (col) {
+    case 'name':      return g.name.toLowerCase();
+    case 'rank':      return g.rank;
+    case 'bggrating': return g.baverage;
+    case 'myrating':  return g.rating;
+    case 'plays':     return g.numplays;
+    case 'year':      return g.yearpublished;
+    case 'weight':    return g.avgweight;
+    case 'time':      return g.playingtime;
+    default:          return 0;
+  }
+}
+
+function sortGames(games) {
+  if (!sortKeys.length) return games;
+  return [...games].sort((a, b) => {
+    for (const { col, dir } of sortKeys) {
+      const va = getVal(a, col), vb = getVal(b, col);
+      if (va < vb) return -dir;
+      if (va > vb) return  dir;
+    }
+    return 0;
+  });
+}
+
+function onHeaderClick(sortKey, e) {
+  const idx = sortKeys.findIndex(s => s.col === sortKey);
+  if (e.shiftKey) {
+    if (idx !== -1) {
+      if (idx === 0) sortKeys[0].dir *= -1;
+      else sortKeys.splice(idx, 1);
+    } else {
+      if (sortKeys.length < 3)
+        sortKeys.push({ col: sortKey, dir: DEFAULT_DIR[sortKey] ?? 1 });
+    }
+  } else {
+    if (idx === 0) sortKeys[0].dir *= -1;
+    else sortKeys = [{ col: sortKey, dir: DEFAULT_DIR[sortKey] ?? 1 }];
+  }
+  saveState();
+  renderAll();
+}
+
+// ── Expansion grouping ─────────────────────────────────────────────────────
+function buildGrouped(sorted) {
+  if (!showExp.checked) return sorted.map(g => ({ game: g, depth: 0 }));
+
+  const bases = sorted.filter(g => g.itemtype !== 'expansion');
+  const exps  = sorted.filter(g => g.itemtype === 'expansion');
+  const baseNames = bases.map(g => g.name.toLowerCase()).sort((a, b) => b.length - a.length);
+
+  const expParent = new Map();
+  for (const exp of exps) {
+    const eLow = exp.name.toLowerCase();
+    for (const bn of baseNames) {
+      if (eLow.startsWith(bn + ': ') || eLow.startsWith(bn + ' – ') ||
+          eLow.startsWith(bn + ' - ') || eLow === bn) {
+        expParent.set(exp.id, bn);
+        break;
+      }
+    }
+  }
+
+  const result = [], used = new Set();
+  for (const base of bases) {
+    result.push({ game: base, depth: 0 });
+    const bLow = base.name.toLowerCase();
+    for (const exp of exps) {
+      if (!used.has(exp.id) && expParent.get(exp.id) === bLow) {
+        result.push({ game: exp, depth: 1 });
+        used.add(exp.id);
+      }
+    }
+  }
+  for (const exp of exps) {
+    if (!used.has(exp.id)) result.push({ game: exp, depth: 0 });
+  }
+  return result;
+}
+
+// ── Render helpers ─────────────────────────────────────────────────────────
+function ratingClass(r) {
+  if (!r) return 'none';
+  if (r >= 8)   return 'high';
+  if (r >= 6.5) return 'mid';
+  return 'low';
+}
+function weightColor(w) {
+  if (!w)       return 'var(--muted)';
+  if (w >= 3.5) return 'var(--bad)';
+  if (w >= 2.5) return 'var(--warn)';
+  if (w >= 1.5) return 'var(--good)';
+  return 'var(--accent)';
+}
+function playerTags(bestStr, recStr, matchCount) {
+  const bestList = bestStr.split(',').map(s => s.trim()).filter(Boolean);
+  const recList  = recStr.split(',').map(s => s.trim()).filter(Boolean);
+  const all = [...new Set([...bestList, ...recList])].sort((a, b) => +a - +b);
+  if (!all.length) return '—';
+  return all.map(p => {
+    const isBest  = bestList.includes(p);
+    const isMatch = matchCount !== null && +p === matchCount;
+    return `<span class="player-tag ${isMatch ? 'match' : isBest ? 'best' : ''}">${p}</span>`;
+  }).join('');
+}
+
+// ── Column-driven row builder ──────────────────────────────────────────────
+function buildCell(colId, g, matchCount, indent, url) {
+  switch (colId) {
+    case 'rank':
+      return `<td>${g.rank < 999999 ? '#' + g.rank.toLocaleString() : '—'}</td>`;
+    case 'year':
+      return `<td>${g.yearpublished || '—'}</td>`;
+    case 'name':
+      return `<td class="name-cell">${indent}<a href="${url}" target="_blank" rel="noopener">${g.name}</a></td>`;
+    case 'players':
+      return `<td style="color:var(--muted)">${g.minplayers}–${g.maxplayers}</td>`;
+    case 'bestplayers':
+      return `<td><div class="best-tags">${playerTags(g.bggbestplayers, g.bggrecplayers, matchCount)}</div></td>`;
+    case 'time':
+      return `<td>${g.playingtime ? g.playingtime + 'm' : '—'}</td>`;
+    case 'weight':
+      return `<td>${g.avgweight
+        ? `<span class="weight-dot" style="background:${weightColor(g.avgweight)}"></span>${g.avgweight.toFixed(1)}`
+        : '—'}</td>`;
+    case 'bggrating':
+      return `<td><span class="rating ${ratingClass(g.baverage)}">${g.baverage ? g.baverage.toFixed(1) : '—'}</span></td>`;
+    case 'myrating':
+      return `<td>${g.rating
+        ? `<span class="rating ${ratingClass(g.rating)}">${g.rating.toFixed(1)}</span>`
+        : `<span class="rating none">—</span>`}</td>`;
+    case 'plays':
+      return `<td><span class="plays-badge ${g.numplays > 0 ? 'has-plays' : ''}">${g.numplays}</span></td>`;
+    default: return '<td></td>';
+  }
+}
+
+function buildRow(g, depth, matchCount) {
+  const url    = `https://boardgamegeek.com/boardgame/${g.id}`;
+  const indent = depth > 0 ? `<span class="exp-indent">↳</span>` : '';
+  const cells  = TABLE_COLS
+    .filter(c => visibleCols.has(c.id))
+    .map(c => buildCell(c.id, g, matchCount, indent, url))
+    .join('');
+  return `<tr${depth > 0 ? ' class="exp-row"' : ''}>${cells}</tr>`;
+}
+
+// ── Render headers ─────────────────────────────────────────────────────────
+function renderHeaders() {
+  tableHead.innerHTML = TABLE_COLS
+    .filter(c => visibleCols.has(c.id))
+    .map(c => {
+      if (!c.sortKey) return `<th>${c.label}</th>`;
+      const idx    = sortKeys.findIndex(s => s.col === c.sortKey);
+      const active = idx !== -1;
+      const dir    = active ? sortKeys[idx].dir : null;
+      const badge  = active && sortKeys.length > 1
+        ? `<span class="sort-num">${idx + 1}</span>` : '';
+      const arrow  = dir === 1 ? ' ↑' : dir === -1 ? ' ↓' : '';
+      return `<th class="sortable${active ? ' sorted' : ''}" data-sk="${c.sortKey}">`
+        + c.label + badge + (arrow ? `<span class="sort-arrow">${arrow}</span>` : '')
+        + `</th>`;
+    }).join('');
+
+  tableHead.querySelectorAll('.sortable').forEach(th =>
+    th.addEventListener('click', e => onHeaderClick(th.dataset.sk, e))
+  );
+}
+
+// ── Main render ────────────────────────────────────────────────────────────
+function renderAll() {
+  if (!allGames.length) return;
+
+  const filtered   = getFiltered();
+  const sorted     = sortGames(filtered);
+  const grouped    = buildGrouped(sorted);
+  const playerStr  = playerFilter.value.trim();
+  const matchCount = playerStr ? parseInt(playerStr) : null;
+  const totalVis   = allGames.filter(g => showExp.checked || g.itemtype !== 'expansion').length;
+
+  headerCount.textContent = `${filtered.length} of ${totalVis}`;
+
+  const sortDesc = sortKeys
+    .map((s, i) => {
+      const col = TABLE_COLS.find(c => c.sortKey === s.col);
+      return `${i > 0 ? 'then ' : ''}${col?.label ?? s.col} ${s.dir === 1 ? '↑' : '↓'}`;
+    }).join(' · ');
+
+  statusBar.textContent =
+    `${filtered.length} game${filtered.length !== 1 ? 's' : ''} shown` +
+    (matchCount ? ` · best for ${matchCount} players` : '') +
+    ` · sorted by: ${sortDesc}` +
+    ` · ${allGames.length} total in collection`;
+
+  // Update tray-filter indicator dot
+  const hasTrayFilter = searchInput.value.trim() !== '' ||
+    parseFloat(weightMinEl.value) > W_LO ||
+    parseFloat(weightMaxEl.value) < W_HI;
+  trayBtn.classList.toggle('has-filter', hasTrayFilter);
+
+  renderHeaders();
+
+  if (grouped.length === 0) {
+    gameTable.style.display = 'none';
+    emptyState.style.display = 'block';
+    return;
+  }
+  gameTable.style.display = 'table';
+  emptyState.style.display = 'none';
+
+  tableBody.innerHTML = grouped
+    .map(({ game, depth }) => buildRow(game, depth, matchCount))
+    .join('');
+}
+
+// ── Event wiring ───────────────────────────────────────────────────────────
+(function wireEvents() {
+  const onChange = () => { saveState(); renderAll(); };
+
+  // Tray toggle
+  trayBtn.addEventListener('click', () => {
+    trayOpen = !trayOpen;
+    filterTray.classList.toggle('open', trayOpen);
+    trayBtn.textContent = trayOpen ? 'Search & Weight ▴' : 'Search & Weight ▾';
+    saveState();
+  });
+
+  // Column picker open/close
+  colsBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    pickerOpen ? closePicker() : openPicker();
+  });
+  document.addEventListener('click', e => {
+    if (pickerOpen && !colsBtn.contains(e.target) && !colPicker.contains(e.target))
+      closePicker();
+  });
+
+  // Search (debounced)
+  let searchTimer;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(onChange, 150);
+  });
+
+  // Quick filters
+  [playerFilter, myRatingMin, rankMinEl, rankMaxEl].forEach(el =>
+    el.addEventListener('input', onChange)
+  );
+  showExp.addEventListener('change', onChange);
+
+  // Weight slider
+  weightMinEl.addEventListener('input', () => {
+    if (+weightMinEl.value > +weightMaxEl.value) weightMinEl.value = weightMaxEl.value;
+    syncRangeUI(); onChange();
+  });
+  weightMaxEl.addEventListener('input', () => {
+    if (+weightMaxEl.value < +weightMinEl.value) weightMaxEl.value = weightMinEl.value;
+    syncRangeUI(); onChange();
+  });
+
+  // Clear
+  $('clearBtn').addEventListener('click', () => {
+    searchInput.value  = '';
+    playerFilter.value = '';
+    myRatingMin.value  = '';
+    rankMinEl.value    = '';
+    rankMaxEl.value    = '';
+    weightMinEl.value  = W_LO;
+    weightMaxEl.value  = W_HI;
+    showExp.checked    = false;
+    sortKeys           = [{ col: 'rank', dir: 1 }];
+    syncRangeUI();
+    saveState();
+    renderAll();
+  });
+})();
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+
+// ── Winter Game Night Picker ───────────────────────────────────────────────
+function rollGameNightPicks() {
+  const grid = $('picksGrid');
+  if (!grid || !allGames.length) return;
+  const pVal = $('pickPlayers').value;
+  const tVal = $('pickTime').value;
+  const wVal = $('pickWeight').value;
+
+  const candidates = allGames.filter(g => {
+    if (g.itemtype === 'expansion') return false;
+    if (pVal !== 'any') {
+      const p = parseInt(pVal, 10);
+      if (p === 6) {
+        if (g.maxplayers < 6) return false;
+      } else {
+        if (g.minplayers > p || g.maxplayers < p) return false;
+      }
+    }
+    if (tVal === '30' && (!g.playingtime || g.playingtime > 30)) return false;
+    if (tVal === '60' && (!g.playingtime || g.playingtime > 60)) return false;
+    if (tVal === '90plus' && g.playingtime < 90) return false;
+    if (wVal === 'light' && (!g.avgweight || g.avgweight >= 2.0)) return false;
+    if (wVal === 'medium' && (!g.avgweight || g.avgweight < 2.0 || g.avgweight > 3.2)) return false;
+    if (wVal === 'heavy' && (!g.avgweight || g.avgweight <= 3.2)) return false;
+    return true;
+  });
+
+  if (!candidates.length) {
+    grid.innerHTML = '<div class="pick-card"><span style="color:var(--muted)">No standalone games match that exact combination—try widening time or weight.</span></div>';
+    return;
+  }
+
+  // Fisher-Yates sample of up to 3 games
+  const pool = [...candidates];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const picks = pool.slice(0, 3);
+  grid.innerHTML = picks.map(g => {
+    const url = `https://boardgamegeek.com/boardgame/${g.id}`;
+    const best = g.bggbestplayers ? `Best @ ${g.bggbestplayers}` : `${g.minplayers}–${g.maxplayers}p`;
+    const time = g.playingtime ? `${g.playingtime} min` : '—';
+    const wt = g.avgweight ? `Weight ${g.avgweight.toFixed(1)}` : 'Weight —';
+    const my = g.rating ? `My ${g.rating.toFixed(1)}` : (g.baverage ? `BGG ${g.baverage.toFixed(1)}` : '');
+    return `
+      <article class="pick-card">
+        <a href="${url}" target="_blank" rel="noopener">${g.name}</a>
+        <div class="pick-meta">
+          <span class="pick-pill">${best}</span>
+          <span class="pick-pill">${time}</span>
+          <span class="pick-pill">${wt}</span>
+          ${my ? `<span class="pick-pill" style="color:#f59e0b">${my}</span>` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+$('rollPicksBtn').addEventListener('click', rollGameNightPicks);
+['pickPlayers', 'pickTime', 'pickWeight'].forEach(id => $(id).addEventListener('change', rollGameNightPicks));
+
+const origInitData = initData;
+initData = function(csvText) { origInitData(csvText); rollGameNightPicks(); };
+loadState();
+syncRangeUI();
+loadCSV();
+</script>
+</body>
+</html>

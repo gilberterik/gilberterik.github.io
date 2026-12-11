@@ -1,0 +1,229 @@
+[
+  {
+    "step": "initial_scene_info",
+    "type": "get_scene_info",
+    "elapsed_sec": 0.046,
+    "status": "success",
+    "response": {
+      "status": "success",
+      "result": {
+        "name": "Scene",
+        "object_count": 3,
+        "objects": [
+          {
+            "name": "Cube",
+            "type": "MESH",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "Light",
+            "type": "LIGHT",
+            "location": [
+              4.08,
+              1.01,
+              5.9
+            ]
+          },
+          {
+            "name": "Camera",
+            "type": "CAMERA",
+            "location": [
+              7.36,
+              -6.93,
+              4.96
+            ]
+          }
+        ],
+        "materials_count": 2
+      }
+    }
+  },
+  {
+    "step": "build_3d_studio_scene",
+    "type": "execute_code",
+    "elapsed_sec": 0.155,
+    "status": "success",
+    "response": {
+      "status": "success",
+      "result": {
+        "executed": true,
+        "result": "Scene constructed: 13 objects, engine= BLENDER_EEVEE_NEXT\n"
+      }
+    }
+  },
+  {
+    "step": "post_build_scene_info",
+    "type": "get_scene_info",
+    "elapsed_sec": 0.103,
+    "status": "success",
+    "response": {
+      "status": "success",
+      "result": {
+        "name": "Scene",
+        "object_count": 13,
+        "objects": [
+          {
+            "name": "HeroTorusKnot",
+            "type": "CURVE",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "KeyLight",
+            "type": "LIGHT",
+            "location": [
+              4.5,
+              -4.5,
+              4.2
+            ]
+          },
+          {
+            "name": "RimCyan",
+            "type": "LIGHT",
+            "location": [
+              -4.8,
+              3.8,
+              3.0
+            ]
+          },
+          {
+            "name": "FillMagenta",
+            "type": "LIGHT",
+            "location": [
+              3.8,
+              4.2,
+              2.4
+            ]
+          },
+          {
+            "name": "CamTarget",
+            "type": "EMPTY",
+            "location": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "MainCamera",
+            "type": "CAMERA",
+            "location": [
+              2.54,
+              -4.99,
+              1.85
+            ]
+          },
+          {
+            "name": "StudioFloor",
+            "type": "MESH",
+            "location": [
+              0.0,
+              0.0,
+              -1.35
+            ]
+          },
+          {
+            "name": "OrbCube_0",
+            "type": "MESH",
+            "location": [
+              2.35,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "OrbCube_1",
+            "type": "MESH",
+            "location": [
+              1.17,
+              2.04,
+              0.3
+            ]
+          },
+          {
+            "name": "OrbCube_2",
+            "type": "MESH",
+            "location": [
+              -1.17,
+              2.04,
+              -0.3
+            ]
+          }
+        ],
+        "materials_count": 5
+      }
+    }
+  },
+  {
+    "step": "render_frames_1_15",
+    "type": "execute_code",
+    "elapsed_sec": 53.922,
+    "status": "success",
+    "response": {
+      "status": "success",
+      "result": {
+        "executed": true,
+        "result": "Rendered frames 1..15\n"
+      }
+    }
+  },
+  {
+    "step": "render_frames_16_30",
+    "type": "execute_code",
+    "elapsed_sec": 52.533,
+    "status": "success",
+    "response": {
+      "status": "success",
+      "result": {
+        "executed": true,
+        "result": "Rendered frames 16..30\n"
+      }
+    }
+  },
+  {
+    "step": "render_frames_31_45",
+    "type": "execute_code",
+    "elapsed_sec": 52.488,
+    "status": "success",
+    "response": {
+      "status": "success",
+      "result": {
+        "executed": true,
+        "result": "Rendered frames 31..45\n"
+      }
+    }
+  },
+  {
+    "step": "render_frames_46_60",
+    "type": "execute_code",
+    "elapsed_sec": 54.743,
+    "status": "success",
+    "response": {
+      "status": "success",
+      "result": {
+        "executed": true,
+        "result": "Rendered frames 46..60\n"
+      }
+    }
+  },
+  {
+    "step": "graceful_quit",
+    "type": "execute_code",
+    "elapsed_sec": 0.053,
+    "status": "success",
+    "response": {
+      "status": "success",
+      "result": {
+        "executed": true,
+        "result": ""
+      }
+    }
+  }
+]

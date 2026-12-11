@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>The Winter 2026–27 Coding Kitchen | gilberterik.github.io</title>
+  <meta name="description" content="How I organize side projects, AI-assisted experiments, and local-first tools for Winter 2026–27 using a Hybrid Stove model." />
+  <link rel="icon" href="../assets/texas-outline.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .stove-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px;
+      margin: 22px 0 32px;
+    }
+    .stove-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stove-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--amber);
+    }
+    .stove-card.cyan::before { background: var(--cyan); }
+    .stove-card.pine::before { background: var(--pine); }
+    .stove-card.rose::before { background: var(--rose); }
+    .stove-cap {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .principle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .quote-band {
+      margin: 28px 0;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border-strong);
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .quote-band small {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="site-nav-inner">
+      <a class="nav-brand" href="../">
+        <img src="../assets/texas-outline.svg" alt="Texas silhouette" />
+        <span>gilberterik.github.io</span>
+        <span class="nav-season">Winter 2026–27</span>
+      </a>
+      <div class="nav-links">
+        <a href="../">Home</a>
+        <a class="active" href="./">Kitchen</a>
+        <a href="../#puzzles">Puzzles</a>
+        <a href="../board-games/">Board Games</a>
+        <a href="../motion-lab/">Motion Lab</a>
+        <a href="../escape-the-chat-bubble/">AI Craft</a>
+        <a href="../archive/github-universe/">Archive</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container page-main">
+    <header class="page-header">
+      <div class="eyebrow">Field Notes &bull; December 2026 – March 2027</div>
+      <h1>The Winter 2026–27 Coding Kitchen</h1>
+      <p class="lead">
+        Side projects rot fastest when every half-baked Saturday idea gets promoted into an infinite to-do list. This winter, I am cooking code in a small, deliberate kitchen: tight work-in-progress limits, local-first repos on Windows 11, and zero guilt when an experiment expires.
+      </p>
+    </header>
+
+    <section aria-labelledby="stove-heading">
+      <div class="section-head">
+        <h2 id="stove-heading">1. The Hybrid Stove Model</h2>
+        <span class="section-note">Four zones, strict burner caps, zero backlog guilt</span>
+      </div>
+      <div class="prose">
+        <p>
+          Instead of a giant Kanban board full of aspirational tickets, everything I actively tinker on sits on a four-zone stove. If a burner is full, nothing new goes on until something either ships or gets turned off.
+        </p>
+      </div>
+
+      <div class="stove-grid">
+        <article class="stove-card rose">
+          <span class="badge badge-rose">The Oven</span>
+          <h3>Long-Running Braises</h3>
+          <div class="stove-cap">Soft Cap: 2 slots</div>
+          <p>
+            Multi-step builds and overnight automation pipelines that benefit from careful planning upfront, sequential test gates, and waking up to one clean reviewable branch instead of twenty stray experiments.
+          </p>
+        </article>
+
+        <article class="stove-card">
+          <span class="badge badge-amber">Front Burners</span>
+          <h3>Hands-On Focus</h3>
+          <div class="stove-cap">Hard Cap: 2 slots</div>
+          <p>
+            The one or two things getting direct evening attention right now—usually something visual, playable, or immediately useful at the desk or game table.
+          </p>
+        </article>
+
+        <article class="stove-card cyan">
+          <span class="badge badge-cyan">Back Burner</span>
+          <h3>Low Simmer</h3>
+          <div class="stove-cap">Soft Cap: 2 slots</div>
+          <p>
+            Projects that are healthy and interesting, just waiting for the next free weekend. Close enough to taste, quiet enough not to nag.
+          </p>
+        </article>
+
+        <article class="stove-card pine">
+          <span class="badge badge-pine">Tinker &amp; Sweeps</span>
+          <h3>14-Day TTL Snacks</h3>
+          <div class="stove-cap">Hard Cap: 2 slots &bull; Auto-expires in 14 days</div>
+          <p>
+            Playful one-offs—a domino solver, a motion graphics testbed, a tiny browser toy. They get two weeks to spark joy or teach a trick, then graduate or sweep cleanly off the counter.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="workbench-heading">
+      <div class="section-head">
+        <h2 id="workbench-heading">2. Inside the Local-First Workbench</h2>
+        <span class="section-note">Windows 11 &bull; PowerShell 7 &bull; Plain files over cloud lock-in</span>
+      </div>
+
+      <div class="principle-grid">
+        <article class="card">
+          <span class="badge badge-cyan">Repos &gt; Chat Tabs</span>
+          <h3>Living Folders Over Chat Bubbles</h3>
+          <p>
+            Browser AI chats are terrible filing cabinets. Every real artifact moves onto local disk immediately, tracked with small Git snapshots and reviewed through side-by-side diffs instead of 40-turn full-file rewrites.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-amber">Knowledge Funnel</span>
+          <h3>Lessons Outlive Transcripts</h3>
+          <p>
+            Raw agent logs are 95% noise. Rather than stuffing megabytes of old history back into prompts, useful workarounds get distilled into short, evidence-backed Markdown notes that carry cleanly across tools and machines.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-pine">Second Opinions</span>
+          <h3>Cross-Model Reality Checks</h3>
+          <p>
+            When an architecture call or nasty bug starts feeling circular, I package the exact context into a read-only dossier and ask a separate model family for an independent critique before changing another line.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge">Voice &rarr; Markdown</span>
+          <h3>Walk-and-Talk Capture</h3>
+          <p>
+            Half of my best project ideas happen away from the keyboard. Spoken stream-of-consciousness notes land straight into clean, dated Markdown files—useful when revisited intentionally, never auto-spamming my backlog.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-cyan">Swiss-Cheese Learning</span>
+          <h3>Targeted Blind-Spot Patching</h3>
+          <p>
+            Instead of re-reading entire textbooks from chapter one, I keep compact Markdown learning logs tuned to the exact gaps exposed by real projects—filling holes one slice at a time.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-amber">Data + Taste</span>
+          <h3>Verification First, Disposable UIs</h3>
+          <p>
+            Spend the real energy on clean schemas, deterministic rules, and objective pass/fail checks. Once the core model is rock solid, wrapping it in a lightweight static web UI is fast, fun, and completely disposable.
+          </p>
+        </article>
+      </div>
+
+      <div class="quote-band">
+        &ldquo;Prioritize clean data models, schemas, and contracts; treat UI wrappers as disposable.&rdquo;
+        <small>The rule of thumb keeping this winter&rsquo;s tools small enough to actually finish.</small>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="cooking-heading">
+      <div class="section-head">
+        <h2 id="cooking-heading">3. What&rsquo;s on the Counter Through March 2027</h2>
+        <span class="section-note">Everything live on this site runs statically with zero backend maintenance</span>
+      </div>
+
+      <div class="grid-2">
+        <a class="card" href="../#puzzles">
+          <span class="badge badge-amber">Puzzle &amp; Game Lab</span>
+          <h3>Palia Clock, Can&rsquo;t Stop, Wordle &amp; Pips</h3>
+          <p>
+            Daily game helpers and classic terminal experiments translated into pure browser toys—including a backtracking NYT Pips domino solver and push-your-luck dice duels.
+          </p>
+        </a>
+
+        <a class="card" href="../board-games/">
+          <span class="badge badge-pine">Tabletop Shelf</span>
+          <h3>221-Game Collection &amp; Night Picker</h3>
+          <p>
+            Filter my actual shelf by best-at player count, playing time, and complexity—or roll 3 instant game night picks for a snowy evening.
+          </p>
+        </a>
+
+        <a class="card" href="../motion-lab/">
+          <span class="badge badge-cyan">Visual Sketchbook</span>
+          <h3>Motion Graphics &amp; 3D Physics Lab</h3>
+          <p>
+            Seven creative-coding frameworks tested side by side: live Rapier 3D physics, procedural pixel sprites, Manim Fourier epicycles, paper-cut shaders, and beat visualizers.
+          </p>
+        </a>
+
+        <a class="card" href="../escape-the-chat-bubble/">
+          <span class="badge">Field Guide</span>
+          <h3>Escape the Chat Bubble</h3>
+          <p>
+            Two 20-minute visual workshops for anyone tired of losing work inside long AI chat threads—featuring zero-terminal Git and surgical diff proofreading.
+          </p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Winter 2026–27 Kitchen &bull; Gilbert Erik Garcia</span>
+      <div class="footer-links">
+        <a href="../">&larr; Back to Home</a>
+        <a href="https://gilberterik.com" target="_blank" rel="noopener noreferrer">gilberterik.com</a>
+        <a href="https://github.com/gilberterik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://conivasco.com" target="_blank" rel="noopener noreferrer">conivasco.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

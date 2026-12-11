@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>Wordle Solver — Browser Edition | gilberterik.github.io</title>
+  <meta name="description" content="Interactive Wordle clue filter and candidate ranker with duplicate-letter logic, past NYT answer awareness, and daily session persistence." />
+  <link rel="icon" href="../../assets/texas-outline.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../assets/site.css" />
+  <style>
+    .solver-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .solver-grid { grid-template-columns: 1fr; }
+    }
+    .entry-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .word-input {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      width: 170px;
+      outline: none;
+    }
+    .word-input:focus {
+      border-color: var(--cyan);
+    }
+    .guess-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .guess-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .tiles {
+      display: flex;
+      gap: 7px;
+    }
+    .tile {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .tile:active { transform: scale(0.95); }
+    .tile.gray {
+      background: #273043;
+      color: #cbd5e1;
+      border-color: #3b4760;
+    }
+    .tile.yellow {
+      background: #ca8a04;
+      color: #0b101b;
+      border-color: #eab308;
+    }
+    .tile.green {
+      background: #16a34a;
+      color: #052e16;
+      border-color: #22c55e;
+    }
+    .remove-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .remove-btn:hover { color: var(--rose); border-color: var(--rose); }
+    .opts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      margin-bottom: 12px;
+    }
+    .opts-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .candidates-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .cand-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .cand-btn:hover {
+      border-color: var(--cyan);
+      background: var(--surface-2);
+    }
+    .cand-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .cand-word {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .cand-score {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cyan);
+    }
+    .cand-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .cand-meta.past { color: var(--amber); }
+    .hint-text {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="site-nav-inner">
+      <a class="nav-brand" href="../../">
+        <img src="../../assets/texas-outline.svg" alt="Texas silhouette" />
+        <span>gilberterik.github.io</span>
+        <span class="nav-season">Puzzle Lab</span>
+      </a>
+      <div class="nav-links">
+        <a href="../../">Home</a>
+        <a href="../../kitchen/">Kitchen</a>
+        <a href="../cant-stop/">Can&rsquo;t Stop</a>
+        <a class="active" href="./">Wordle</a>
+        <a href="../pips/">Pips</a>
+        <a href="../../board-games/">Board Games</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container page-main">
+    <header class="page-header">
+      <div class="eyebrow">Puzzle &amp; Game Lab &bull; Static Dictionary &amp; Ranker</div>
+      <h1>Wordle Solver</h1>
+      <p class="lead">
+        Enter your guesses, click tiles to cycle <strong>Gray &rarr; Yellow &rarr; Green</strong>, and narrow down 8,600+ five-letter words by live letter-position information gain—with past NYT answer awareness.
+      </p>
+    </header>
+
+    <div class="solver-grid">
+      <section class="card">
+        <div class="section-head" style="margin-bottom: 4px;">
+          <h3>Guess Rows</h3>
+          <button id="resetBtn" class="btn btn-sm">Clear Today</button>
+        </div>
+        <p class="hint-text">Type any 5-letter word and press Enter (or click a candidate on the right). Click any tile to cycle its clue color.</p>
+
+        <form id="addForm" class="entry-row">
+          <input id="wordInput" class="word-input" type="text" maxlength="5" minlength="5" placeholder="SLATE" autocomplete="off" spellcheck="false" aria-label="5-letter guess" />
+          <button type="submit" class="btn btn-primary">Add Guess</button>
+        </form>
+
+        <div id="guessList" class="guess-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head" style="margin-bottom: 6px;">
+          <h3>Top Suggestions</h3>
+          <span id="matchBadge" class="badge badge-cyan">Loading dictionary...</span>
+        </div>
+
+        <div class="opts-bar">
+          <label>
+            <input type="checkbox" id="deprioritizePast" checked />
+            Deprioritize past NYT answers
+          </label>
+          <label>
+            <input type="checkbox" id="hidePast" />
+            Hide past answers
+          </label>
+        </div>
+
+        <div id="candidatesList" class="candidates-list"></div>
+        <p class="hint-text" id="emptyNote" style="display:none;"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Browser port of <code>wordle.py</code> &bull; Daily clues saved locally in your browser</span>
+      <div class="footer-links">
+        <a href="../../">&larr; Back to Home</a>
+        <a href="../cant-stop/">Can&rsquo;t Stop</a>
+        <a href="../pips/">NYT Pips Solver</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const STATES = ['gray', 'yellow', 'green'];
+
+      function todayKey() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `gilberterik_wordle_${yyyy}-${mm}-${dd}`;
+      }
+
+      let dict = { all: [], pastSet: new Set() };
+      let guesses = [];
+
+      function loadSession() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(todayKey()) || 'null');
+          if (Array.isArray(saved)) guesses = saved;
+        } catch {
+          guesses = [];
+        }
+      }
+
+      function saveSession() {
+        try {
+          localStorage.setItem(todayKey(), JSON.stringify(guesses));
+        } catch {}
+      }
+
+      function matchesAllGuesses(word) {
+        for (const g of guesses) {
+          const letters = g.word;
+          const colors = g.colors;
+          // Group clues per letter in this guess for exact duplicate handling
+          const info = {};
+          for (let i = 0; i < 5; i++) {
+            const ch = letters[i];
+            const col = colors[i];
+            if (!info[ch]) info[ch] = { gy: 0, gray: false };
+            if (col === 'green') {
+              if (word[i] !== ch) return false;
+              info[ch].gy += 1;
+            } else if (col === 'yellow') {
+              if (word[i] === ch) return false;
+              info[ch].gy += 1;
+            } else {
+              if (word[i] === ch) return false;
+              info[ch].gray = true;
+            }
+          }
+
+          for (const [ch, req] of Object.entries(info)) {
+            let countInWord = 0;
+            for (let i = 0; i < 5; i++) if (word[i] === ch) countInWord++;
+            if (req.gray) {
+              if (countInWord !== req.gy) return false;
+            } else {
+              if (countInWord < req.gy) return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function rankCandidates(candidates) {
+        const posFreq = Array.from({ length: 5 }, () => ({}));
+        const letterPresence = {};
+        for (const w of candidates) {
+          const seen = new Set();
+          for (let i = 0; i < 5; i++) {
+            const ch = w[i];
+            posFreq[i][ch] = (posFreq[i][ch] || 0) + 1;
+            if (!seen.has(ch)) {
+              seen.add(ch);
+              letterPresence[ch] = (letterPresence[ch] || 0) + 1;
+            }
+          }
+        }
+
+        const deprioritize = $('deprioritizePast').checked;
+        const hidePast = $('hidePast').checked;
+
+        const filtered = hidePast ? candidates.filter(w => !dict.pastSet.has(w)) : candidates;
+        const scored = filtered.map(w => {
+          const seen = new Set();
+          let score = 0;
+          for (let i = 0; i < 5; i++) {
+            const ch = w[i];
+            score += (posFreq[i][ch] || 0) * 1.2;
+            if (!seen.has(ch)) {
+              seen.add(ch);
+              score += (letterPresence[ch] || 0);
+            }
+          }
+          // Normalize relative to candidate pool size
+          const norm = candidates.length ? (score / (candidates.length * 10)) * 100 : 0;
+          const isPast = dict.pastSet.has(w);
+          const sortScore = (deprioritize && isPast) ? norm * 0.45 : norm;
+          return { word: w, displayScore: norm, sortScore, isPast };
+        });
+
+        scored.sort((a, b) => b.sortScore - a.sortScore || a.word.localeCompare(b.word));
+        return scored;
+      }
+
+      function renderGuesses() {
+        const list = $('guessList');
+        if (!guesses.length) {
+          list.innerHTML = `<div class="card-muted" style="color:var(--muted);font-size:0.9rem;">No guesses added yet. Try starting with <strong>SLATE</strong>, <strong>CRANE</strong>, or <strong>AROSE</strong>.</div>`;
+          return;
+        }
+        list.innerHTML = '';
+        guesses.forEach((g, rIdx) => {
+          const row = document.createElement('div');
+          row.className = 'guess-row';
+
+          const tiles = document.createElement('div');
+          tiles.className = 'tiles';
+          for (let i = 0; i < 5; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `tile ${g.colors[i]}`;
+            btn.textContent = g.word[i];
+            btn.title = `Click to change clue color (${g.colors[i]})`;
+            btn.addEventListener('click', () => {
+              const next = STATES[(STATES.indexOf(g.colors[i]) + 1) % STATES.length];
+              guesses[rIdx].colors[i] = next;
+              saveSession();
+              renderAll();
+            });
+            tiles.appendChild(btn);
+          }
+
+          const rem = document.createElement('button');
+          rem.type = 'button';
+          rem.className = 'remove-btn';
+          rem.textContent = 'Remove';
+          rem.addEventListener('click', () => {
+            guesses.splice(rIdx, 1);
+            saveSession();
+            renderAll();
+          });
+
+          row.appendChild(tiles);
+          row.appendChild(rem);
+          list.appendChild(row);
+        });
+      }
+
+      function renderCandidates() {
+        if (!dict.all.length) return;
+        const matching = dict.all.filter(matchesAllGuesses);
+        const ranked = rankCandidates(matching);
+        $('matchBadge').textContent = `${ranked.length.toLocaleString()} match${ranked.length === 1 ? '' : 'es'}`;
+
+        const box = $('candidatesList');
+        const note = $('emptyNote');
+        box.innerHTML = '';
+
+        if (!ranked.length) {
+          note.style.display = 'block';
+          note.textContent = 'No words in the dictionary match all current tile clues. Double-check your green/yellow/gray tiles (or uncheck "Hide past answers").';
+          return;
+        }
+        note.style.display = 'none';
+
+        ranked.slice(0, 60).forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cand-btn';
+          btn.title = `Use ${item.word.toUpperCase()} as next guess`;
+          btn.innerHTML = `
+            <div class="cand-top">
+              <span class="cand-word">${item.word}</span>
+              <span class="cand-score">${item.displayScore.toFixed(0)}</span>
+            </div>
+            <div class="cand-meta ${item.isPast ? 'past' : ''}">${item.isPast ? 'Past NYT answer' : 'Fresh candidate'}</div>
+          `;
+          btn.addEventListener('click', () => addGuess(item.word));
+          box.appendChild(btn);
+        });
+      }
+
+      function addGuess(raw) {
+        const w = (raw || '').trim().toLowerCase();
+        if (!/^[a-z]{5}$/.test(w)) return;
+        // Inherit known green positions as initial hint for convenience
+        const initColors = ['gray', 'gray', 'gray', 'gray', 'gray'];
+        for (const g of guesses) {
+          for (let i = 0; i < 5; i++) {
+            if (g.colors[i] === 'green' && g.word[i] === w[i]) initColors[i] = 'green';
+          }
+        }
+        guesses.push({ word: w, colors: initColors });
+        saveSession();
+        $('wordInput').value = '';
+        renderAll();
+      }
+
+      function renderAll() {
+        renderGuesses();
+        renderCandidates();
+      }
+
+      $('addForm').addEventListener('submit', e => {
+        e.preventDefault();
+        addGuess($('wordInput').value);
+      });
+
+      $('resetBtn').addEventListener('click', () => {
+        guesses = [];
+        saveSession();
+        renderAll();
+      });
+
+      $('deprioritizePast').addEventListener('change', renderCandidates);
+      $('hidePast').addEventListener('change', renderCandidates);
+
+      loadSession();
+      renderGuesses();
+
+      fetch('words.json')
+        .then(r => r.json())
+        .then(data => {
+          dict.all = data.all || [];
+          dict.pastSet = new Set(data.pastAnswers || []);
+          renderCandidates();
+        })
+        .catch(() => {
+          $('matchBadge').textContent = 'Dictionary failed to load';
+        });
+    })();
+  </script>
+</body>
+</html>

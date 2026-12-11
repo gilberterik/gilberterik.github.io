@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>NYT Pips Domino Solver — Browser Edition | gilberterik.github.io</title>
+  <meta name="description" content="Backtracking solver and visual domino renderer for NYTimes Pips puzzles, running 100% client-side in your browser." />
+  <link rel="icon" href="../../assets/texas-outline.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../assets/site.css" />
+  <style>
+    .pips-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .pips-layout { grid-template-columns: 1fr; }
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .editor-grid { grid-template-columns: 1fr; }
+    }
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--cyan); }
+    .board-stage {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      min-height: 260px;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .pips-grid {
+      display: grid;
+      gap: 8px;
+    }
+    .pcell {
+      width: 68px;
+      height: 68px;
+      border-radius: 11px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid transparent;
+      user-select: none;
+    }
+    .pcell.blocked {
+      background: transparent;
+      border-color: transparent;
+    }
+    .pcell-reg {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .pcell-val {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+    .pcell-dots {
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+    /* Domino connector bridges */
+    .pcell.link-right::after,
+    .pcell.link-down::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.75);
+      z-index: 3;
+      border-radius: 2px;
+    }
+    .pcell.link-right::after {
+      width: 12px;
+      height: 6px;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .pcell.link-down::after {
+      width: 6px;
+      height: 12px;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .rule-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      width: 100%;
+    }
+    .rule-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .rule-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .status-line {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      width: 100%;
+    }
+    .status-line.ok { border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+    .status-line.err { border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="site-nav-inner">
+      <a class="nav-brand" href="../../">
+        <img src="../../assets/texas-outline.svg" alt="Texas silhouette" />
+        <span>gilberterik.github.io</span>
+        <span class="nav-season">Puzzle Lab</span>
+      </a>
+      <div class="nav-links">
+        <a href="../../">Home</a>
+        <a href="../../kitchen/">Kitchen</a>
+        <a href="../cant-stop/">Can&rsquo;t Stop</a>
+        <a href="../wordle/">Wordle</a>
+        <a class="active" href="./">Pips</a>
+        <a href="../../board-games/">Board Games</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container page-main">
+    <header class="page-header">
+      <div class="eyebrow">Puzzle &amp; Game Lab &bull; Constraint Backtracking</div>
+      <h1>NYT Pips Domino Solver</h1>
+      <p class="lead">
+        Define color-coded region rules (<code>sum</code>, <code>equal</code>, <code>notequal</code>, <code>lt</code>, <code>gt</code>), paste your domino tray, and watch the backtracking solver tile the board with visual domino connectors.
+      </p>
+    </header>
+
+    <div class="pips-layout">
+      <section class="card">
+        <div class="section-head" style="margin-bottom: 6px;">
+          <h3>Puzzle Definition</h3>
+          <button id="solveBtn" class="btn btn-primary btn-sm">Solve Puzzle</button>
+        </div>
+
+        <div class="preset-row" id="presetRow"></div>
+
+        <div class="editor-grid">
+          <div>
+            <label class="field-label" for="boardInput">Board Grid + Region Rules</label>
+            <textarea id="boardInput" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="dominoInput">Dominoes (0–6)</label>
+            <textarea id="dominoInput" spellcheck="false"></textarea>
+          </div>
+        </div>
+
+        <p style="font-size: 0.82rem; color: var(--muted);">
+          Grid uses <code>A–Z</code> for regions and <code>X</code> for blocked cells. Leave a blank line, then list rules like <code>A sum 9</code>, <code>B lt 5</code>, <code>C notequal</code>, <code>D equal 4</code>, or <code>E gt 10</code>.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="section-head" style="margin-bottom: 6px;">
+          <h3>Solved Board</h3>
+          <span id="statsBadge" class="badge badge-cyan">Ready</span>
+        </div>
+
+        <div id="statusLine" class="status-line">Load a preset or click <strong>Solve Puzzle</strong>.</div>
+
+        <div class="board-stage">
+          <div id="pipsGrid" class="pips-grid"></div>
+          <div id="ruleLegend" class="rule-legend"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Browser port of <code>pips_solver.py</code> &bull; Runs locally with zero backend</span>
+      <div class="footer-links">
+        <a href="../../">&larr; Back to Home</a>
+        <a href="../cant-stop/">Can&rsquo;t Stop</a>
+        <a href="../wordle/">Wordle Solver</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+
+      const PRESETS = [
+        {
+          name: 'Sample 2×3',
+          board: `ABC\nABB\n\nA equal 2\nB sum 5\nC equal 1`,
+          dominoes: `2 2\n1 4\n0 1`
+        },
+        {
+          name: 'Cozy 3×4',
+          board: `AABB\nACCB\nDDCC\n\nA sum 9\nB lt 5\nC notequal\nD equal 4`,
+          dominoes: `3 5\n2 2\n1 4\n0 6\n4 4\n1 3`
+        },
+        {
+          name: 'Challenge 4×4 (Cutouts)',
+          board: `AAXX\nABCC\nDBBC\nDDEE\n\nA sum 14\nB equal 3\nC notequal\nD gt 10\nE lt 9`,
+          dominoes: `6 6\n2 5\n3 3\n1 4\n0 3\n2 5\n1 6`
+        }
+      ];
+
+      const PALETTE = [
+        { bg: 'rgba(56, 189, 248, 0.22)', border: '#38bdf8' },
+        { bg: 'rgba(245, 158, 11, 0.22)', border: '#f59e0b' },
+        { bg: 'rgba(52, 211, 153, 0.22)', border: '#34d399' },
+        { bg: 'rgba(251, 113, 133, 0.22)', border: '#fb7185' },
+        { bg: 'rgba(167, 139, 250, 0.24)', border: '#a78bfa' },
+        { bg: 'rgba(250, 204, 21, 0.20)', border: '#eab308' },
+        { bg: 'rgba(45, 212, 191, 0.22)', border: '#2dd4bf' }
+      ];
+
+      function parseBoard(text) {
+        const rawLines = text.replace(/\r/g, '').split('\n');
+        let splitIdx = rawLines.findIndex(ln => ln.trim() === '');
+        let gridLines, ruleLines;
+        if (splitIdx === -1) {
+          gridLines = rawLines.map(s => s.trim()).filter(Boolean);
+          ruleLines = [];
+        } else {
+          gridLines = rawLines.slice(0, splitIdx).map(s => s.trim()).filter(Boolean);
+          ruleLines = rawLines.slice(splitIdx + 1).map(s => s.trim()).filter(s => s && !s.startsWith('#'));
+        }
+        if (!gridLines.length) throw new Error('Board grid is empty.');
+        const width = gridLines[0].length;
+        for (const ln of gridLines) {
+          if (ln.length !== width) throw new Error('All grid rows must have the same width.');
+        }
+        const height = gridLines.length;
+        const cells = [];
+        const regions = {};
+        for (let r = 0; r < height; r++) {
+          const row = [];
+          for (let c = 0; c < width; c++) {
+            const ch = gridLines[r][c];
+            if (ch === 'X') {
+              row.push('X');
+            } else if (ch >= 'A' && ch <= 'Z') {
+              row.push(ch);
+              if (!regions[ch]) regions[ch] = [];
+              regions[ch].push([r, c]);
+            } else {
+              throw new Error(`Invalid character '${ch}' at row ${r + 1}, col ${c + 1}.`);
+            }
+          }
+          cells.push(row);
+        }
+
+        const rules = {};
+        for (const ln of ruleLines) {
+          const parts = ln.split(/\s+/);
+          if (parts.length < 2) throw new Error(`Invalid rule line: '${ln}'`);
+          const reg = parts[0];
+          if (!regions[reg]) throw new Error(`Rule references unknown region '${reg}'.`);
+          const kw = parts[1].toLowerCase();
+          if (kw === 'notequal') {
+            if (parts.length !== 2) throw new Error(`notequal takes no value: '${ln}'`);
+            rules[reg] = { type: 'notequal', value: null };
+          } else if (['sum', 'equal', 'lt', 'gt'].includes(kw)) {
+            if (parts.length !== 3 || !/^-?\d+$/.test(parts[2])) {
+              throw new Error(`${kw} requires an integer value: '${ln}'`);
+            }
+            const val = parseInt(parts[2], 10);
+            if (kw === 'equal' && (val < 0 || val > 6)) throw new Error('equal value must be 0..6.');
+            rules[reg] = { type: kw, value: val };
+          } else {
+            throw new Error(`Unknown rule '${kw}' in '${ln}'`);
+          }
+        }
+
+        for (const [reg, rule] of Object.entries(rules)) {
+          if (rule.type === 'notequal' && regions[reg].length > 7) {
+            throw new Error(`Region '${reg}' has notequal rule but ${regions[reg].length} cells (>7).`);
+          }
+        }
+
+        return { height, width, cells, regions, rules };
+      }
+
+      function parseDominoes(text) {
+        const counts = new Map();
+        const lines = text.replace(/\r/g, '').split('\n');
+        lines.forEach((raw, idx) => {
+          const ln = raw.trim();
+          if (!ln || ln.startsWith('#')) return;
+          const parts = ln.split(/\s+/);
+          if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) {
+            throw new Error(`Invalid domino on line ${idx + 1}: '${ln}'`);
+          }
+          const a = parseInt(parts[0], 10);
+          const b = parseInt(parts[1], 10);
+          if (a < 0 || a > 6 || b < 0 || b > 6) {
+            throw new Error(`Domino pips must be 0..6 on line ${idx + 1}.`);
+          }
+          const key = a <= b ? `${a},${b}` : `${b},${a}`;
+          counts.set(key, (counts.get(key) || 0) + 1);
+        });
+        return counts;
+      }
+
+      function solvePips(board, tilesMap, maxNodes = 250000) {
+        const H = board.height, W = board.width;
+        const values = Array.from({ length: H }, (_, r) =>
+          Array.from({ length: W }, (_, c) => (board.cells[r][c] === 'X' ? -1 : null))
+        );
+        const linkDir = Array.from({ length: H }, () => Array(W).fill(null));
+        const playable = values.flat().filter(v => v !== -1).length;
+        let totalHalves = 0;
+        for (const cnt of tilesMap.values()) totalHalves += cnt * 2;
+        if (playable !== totalHalves) {
+          throw new Error(`Playable cells (${playable}) must equal 2 × dominoes (${totalHalves / 2}).`);
+        }
+
+        const regionVals = {};
+        const regionSizes = {};
+        for (const [reg, coords] of Object.entries(board.regions)) {
+          regionVals[reg] = [];
+          regionSizes[reg] = coords.length;
+        }
+
+        const tileEntries = Array.from(tilesMap.entries()).map(([key, cnt]) => {
+          const [a, b] = key.split(',').map(Number);
+          return { a, b, cnt };
+        });
+
+        let nodes = 0;
+
+        function regionFeasibleWith(reg, added) {
+          const vals = regionVals[reg];
+          const size = regionSizes[reg];
+          const rule = board.rules[reg];
+          if (!rule) return true;
+
+          const nextVals = vals.concat(added);
+          const remaining = size - nextVals.length;
+          const sumNow = nextVals.reduce((acc, x) => acc + x, 0);
+
+          if (rule.type === 'sum') {
+            if (sumNow > rule.value) return false;
+            if (sumNow + 6 * remaining < rule.value) return false;
+            if (remaining === 0 && sumNow !== rule.value) return false;
+          } else if (rule.type === 'equal') {
+            for (const x of added) if (x !== rule.value) return false;
+          } else if (rule.type === 'notequal') {
+            if (new Set(nextVals).size !== nextVals.length) return false;
+          } else if (rule.type === 'lt') {
+            if (sumNow >= rule.value) return false;
+          } else if (rule.type === 'gt') {
+            if (sumNow + 6 * remaining <= rule.value) return false;
+          }
+          return true;
+        }
+
+        function feasiblePlace(reg1, v1, reg2, v2) {
+          if (reg1 === reg2) {
+            return regionFeasibleWith(reg1, [v1, v2]);
+          }
+          return regionFeasibleWith(reg1, [v1]) && regionFeasibleWith(reg2, [v2]);
+        }
+
+        function emptyNeighbors(r, c) {
+          const out = [];
+          if (r > 0 && values[r - 1][c] === null) out.push([r - 1, c]);
+          if (r + 1 < H && values[r + 1][c] === null) out.push([r + 1, c]);
+          if (c > 0 && values[r][c - 1] === null) out.push([r, c - 1]);
+          if (c + 1 < W && values[r][c + 1] === null) out.push([r, c + 1]);
+          return out;
+        }
+
+        function nextCell() {
+          let best = null;
+          let bestDeg = 999;
+          for (let r = 0; r < H; r++) {
+            for (let c = 0; c < W; c++) {
+              if (values[r][c] === null) {
+                const deg = emptyNeighbors(r, c).length;
+                if (deg === 0) return [r, c];
+                if (deg < bestDeg) {
+                  bestDeg = deg;
+                  best = [r, c];
+                }
+              }
+            }
+          }
+          return best;
+        }
+
+        function backtrack() {
+          if (++nodes > maxNodes) {
+            throw new Error(`Search limit (${maxNodes.toLocaleString()} steps) reached.`);
+          }
+          const cell = nextCell();
+          if (!cell) return true;
+          const [r, c] = cell;
+          const nbrs = emptyNeighbors(r, c);
+          if (!nbrs.length) return false;
+          const reg1 = board.cells[r][c];
+
+          for (const [nr, nc] of nbrs) {
+            const reg2 = board.cells[nr][nc];
+            for (const t of tileEntries) {
+              if (t.cnt === 0) continue;
+              const perms = t.a === t.b ? [[t.a, t.b]] : [[t.a, t.b], [t.b, t.a]];
+              for (const [v1, v2] of perms) {
+                if (!feasiblePlace(reg1, v1, reg2, v2)) continue;
+                values[r][c] = v1;
+                values[nr][nc] = v2;
+                regionVals[reg1].push(v1);
+                regionVals[reg2].push(v2);
+                t.cnt -= 1;
+
+                // Record visual connector from top-left cell of domino
+                if (nr === r && nc === c + 1) linkDir[r][c] = 'right';
+                else if (nr === r && nc === c - 1) linkDir[r][c - 1] = 'right';
+                else if (nc === c && nr === r + 1) linkDir[r][c] = 'down';
+                else if (nc === c && nr === r - 1) linkDir[r - 1][c] = 'down';
+
+                if (backtrack()) return true;
+
+                if (nr === r && nc === c + 1) linkDir[r][c] = null;
+                else if (nr === r && nc === c - 1) linkDir[r][c - 1] = null;
+                else if (nc === c && nr === r + 1) linkDir[r][c] = null;
+                else if (nc === c && nr === r - 1) linkDir[r - 1][c] = null;
+
+                t.cnt += 1;
+                regionVals[reg2].pop();
+                regionVals[reg1].pop();
+                values[nr][nc] = null;
+                values[r][c] = null;
+              }
+            }
+          }
+          return false;
+        }
+
+        const solved = backtrack();
+        return { solved, values, linkDir, nodes };
+      }
+
+      function renderResult(board, result) {
+        const regKeys = Object.keys(board.regions).sort();
+        const colorMap = {};
+        regKeys.forEach((k, i) => colorMap[k] = PALETTE[i % PALETTE.length]);
+
+        const gridEl = $('pipsGrid');
+        gridEl.style.gridTemplateColumns = `repeat(${board.width}, 68px)`;
+        gridEl.innerHTML = '';
+
+        for (let r = 0; r < board.height; r++) {
+          for (let c = 0; c < board.width; c++) {
+            const reg = board.cells[r][c];
+            const cell = document.createElement('div');
+            if (reg === 'X') {
+              cell.className = 'pcell blocked';
+              gridEl.appendChild(cell);
+              continue;
+            }
+            const pal = colorMap[reg];
+            let cls = 'pcell';
+            if (result && result.solved) {
+              if (result.linkDir[r][c] === 'right') cls += ' link-right';
+              if (result.linkDir[r][c] === 'down') cls += ' link-down';
+            }
+            cell.className = cls;
+            cell.style.background = pal.bg;
+            cell.style.borderColor = pal.border;
+
+            const val = result && result.solved ? result.values[r][c] : '·';
+            const dots = typeof val === 'number' ? '•'.repeat(val) || '0' : '';
+            cell.innerHTML = `
+              <span class="pcell-reg" style="color:${pal.border}">${reg}</span>
+              <span class="pcell-val">${val}</span>
+              ${typeof val === 'number' ? `<span class="pcell-dots">${dots}</span>` : ''}
+            `;
+            gridEl.appendChild(cell);
+          }
+        }
+
+        const legEl = $('ruleLegend');
+        legEl.innerHTML = regKeys.map(k => {
+          const rule = board.rules[k];
+          const text = rule ? (rule.value !== null ? `${rule.type} ${rule.value}` : rule.type) : 'any';
+          return `<span class="rule-chip"><i class="rule-swatch" style="background:${colorMap[k].border}"></i><strong>${k}</strong>: ${text}</span>`;
+        }).join('');
+      }
+
+      function runSolve() {
+        const status = $('statusLine');
+        const badge = $('statsBadge');
+        try {
+          const t0 = performance.now();
+          const board = parseBoard($('boardInput').value);
+          const tiles = parseDominoes($('dominoInput').value);
+          const res = solvePips(board, tiles);
+          const ms = (performance.now() - t0).toFixed(1);
+          renderResult(board, res);
+
+          if (res.solved) {
+            status.className = 'status-line ok';
+            status.textContent = `Solved cleanly in ${ms} ms (${res.nodes.toLocaleString()} search steps). White bars link paired domino halves.`;
+            badge.textContent = `${ms} ms`;
+          } else {
+            status.className = 'status-line err';
+            status.textContent = `No valid domino placement found after ${res.nodes.toLocaleString()} steps.`;
+            badge.textContent = 'Unsolvable';
+          }
+        } catch (err) {
+          status.className = 'status-line err';
+          status.textContent = err.message;
+          badge.textContent = 'Input error';
+        }
+      }
+
+      const presetRow = $('presetRow');
+      PRESETS.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm';
+        btn.textContent = p.name;
+        btn.addEventListener('click', () => {
+          $('boardInput').value = p.board;
+          $('dominoInput').value = p.dominoes;
+          runSolve();
+        });
+        presetRow.appendChild(btn);
+        if (idx === 0) {
+          $('boardInput').value = p.board;
+          $('dominoInput').value = p.dominoes;
+        }
+      });
+
+      $('solveBtn').addEventListener('click', runSolve);
+      runSolve();
+    })();
+  </script>
+</body>
+</html>

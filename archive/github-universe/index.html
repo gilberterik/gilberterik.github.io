@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c131c">
+  <meta name="description" content="Gilbert Erik Garcia — Solution Architect at ERCOT. Contact and badge profile for GitHub Universe.">
+  <link rel="canonical" href="https://gilberterik.github.io/archive/github-universe/">
+  <link rel="icon" href="../../assets/texas-outline.svg" type="image/svg+xml">
+  <title>Gilbert Erik Garcia | Solution Architect · ERCOT</title>
+  
+  <!-- ERCOT Corporate Typography: Montserrat (Headers) & Roboto (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      color-scheme: dark;
+      /* ERCOT Official Brand Palette (ercot.com) */
+      --ercot-teal: #00abc7;
+      --ercot-teal-hover: #00c2e0;
+      --ercot-navy: #003865;
+      --ercot-navy-subtle: rgba(0, 56, 101, 0.4);
+      --ercot-charcoal: #171a1c;
+      --ercot-slate: #5d6770;
+      --bg: #0c131c;
+      --card-bg: #141c27;
+      --card-hover: #192331;
+      --border: #223040;
+      --border-accent: rgba(0, 171, 199, 0.45);
+      --text-white: #ffffff;
+      --text-primary: #f0f4f8;
+      --text-muted: #8c9dae;
+      --text-dark-muted: #5d6f82;
+      --font-display: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      min-height: 100vh; margin: 0; overflow-x: hidden; color: var(--text-primary);
+      font-family: var(--font-body);
+      background:
+        radial-gradient(ellipse at 70% 0%, var(--ercot-navy-subtle), transparent 60%),
+        radial-gradient(ellipse at 15% 90%, rgba(0, 171, 199, 0.05), transparent 45%),
+        var(--bg);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    
+    .shell { width: min(1060px, calc(100% - 44px)); margin: 0 auto; }
+    
+    /* Top Navigation */
+    .topbar {
+      min-height: 72px; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; }
+    .brand img { width: 26px; height: 26px; }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-white);
+    }
+    .brand-tag {
+      font-size: 0.68rem; font-weight: 600; color: var(--ercot-teal); letter-spacing: 0.06em;
+      border-left: 1px solid var(--border); padding-left: 10px; margin-left: -2px;
+    }
+    
+    .signal {
+      display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted);
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      font-family: var(--font-display);
+    }
+    .signal-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ercot-teal); box-shadow: 0 0 8px var(--ercot-teal);
+    }
+
+    /* Main Section */
+    main { padding: clamp(36px, 6vh, 64px) 0 40px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(310px, 0.85fr); align-items: center; gap: clamp(32px, 5vw, 68px); }
+    
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: var(--font-display);
+      color: var(--ercot-teal); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+    }
+    .eyebrow::before { width: 18px; height: 2px; content: ""; background: var(--ercot-teal); }
+    
+    h1 {
+      font-family: var(--font-display);
+      max-width: 650px; margin: 16px 0 14px;
+      font-size: clamp(2.4rem, 5.8vw, 4.4rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 800;
+      color: var(--text-white);
+    }
+    h1 span { color: var(--ercot-teal); font-weight: 700; }
+    
+    .role-badge {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px;
+      padding: 6px 14px; border-radius: 6px;
+      background: var(--card-bg); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 0.85rem; font-weight: 500;
+      font-family: var(--font-display);
+    }
+    .role-badge strong { color: var(--ercot-teal); font-weight: 700; }
+    .role-badge .sep { color: var(--text-dark-muted); }
+    
+    .intro {
+      max-width: 500px; margin: 0 0 28px;
+      color: var(--text-muted); font-size: clamp(0.96rem, 1.5vw, 1.08rem); line-height: 1.65;
+    }
+
+    /* Action Controls */
+    .actions-cluster { display: flex; flex-direction: column; gap: 12px; max-width: 440px; }
+
+    /* Primary CTA: Solid ERCOT Teal Business Button */
+    .btn-vcard {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 16px 20px; border-radius: 10px;
+      background: var(--ercot-teal);
+      color: #07141f;
+      box-shadow: 0 4px 16px rgba(0, 171, 199, 0.25), 0 2px 4px rgba(0,0,0,0.2);
+      cursor: pointer; transition: all 0.18s cubic-bezier(0.2, 0, 0, 1);
+      font-family: var(--font-display);
+    }
+    .btn-vcard:hover, .btn-vcard:focus-visible {
+      background: var(--ercot-teal-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(0, 171, 199, 0.38);
+      outline: none;
+    }
+    .btn-vcard-body { display: flex; align-items: center; gap: 14px; }
+    .btn-vcard-icon {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: rgba(7, 20, 31, 0.14);
+      display: grid; place-items: center; color: #07141f; flex-shrink: 0;
+    }
+    .btn-vcard-icon svg { width: 22px; height: 22px; }
+    .btn-vcard-text strong { display: block; font-size: 1.02rem; font-weight: 700; letter-spacing: 0.01em; color: #07141f; }
+    .btn-vcard-text small { display: block; margin-top: 2px; font-size: 0.72rem; color: #003865; font-weight: 600; }
+    .btn-vcard-arrow { font-size: 1.3rem; font-weight: 700; color: #07141f; }
+
+    /* Secondary Action Bar */
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 12px 14px; border-radius: 9px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-primary); font-size: 0.84rem; font-weight: 600; letter-spacing: 0.02em;
+      cursor: pointer; transition: all 0.15s ease;
+      font-family: var(--font-display);
+    }
+    .btn-secondary:hover, .btn-secondary:focus-visible {
+      background: var(--card-hover);
+      border-color: var(--border-accent);
+      color: var(--ercot-teal);
+      transform: translateY(-1px);
+      outline: none;
+    }
+    .btn-secondary svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Conference Metadata Callout */
+    .badge-note {
+      display: inline-flex; align-items: center; gap: 12px; margin-top: 26px;
+      padding: 10px 14px; border-radius: 8px;
+      background: rgba(20, 28, 39, 0.6); border: 1px solid var(--border);
+      color: var(--text-dark-muted); font-size: 0.7rem; line-height: 1.45; letter-spacing: 0.06em;
+      font-family: var(--font-display);
+    }
+    .badge-note img { width: 20px; height: 20px; opacity: 0.85; }
+    .badge-note strong { color: var(--text-muted); font-weight: 700; }
+
+    /* ==========================================================================
+       AUTHENTIC GITHUB UNIVERSE BADGE REPLICA
+       ========================================================================== */
+    .visual { display: grid; place-items: center; }
+    .badge-assembly {
+      width: min(100%, 320px);
+      position: relative;
+      filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Metallic Lanyard Clips */
+    .badge-clips {
+      display: flex; justify-content: space-between; padding: 0 38px;
+      position: relative; z-index: 5; margin-bottom: -10px;
+    }
+    .clip {
+      width: 28px; height: 28px;
+      background: linear-gradient(180deg, #d8dee9 0%, #8892b0 45%, #e5e9f0 55%, #4c566a 100%);
+      border-radius: 4px; border: 1px solid #2e3440;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.7);
+      display: grid; place-items: center; position: relative;
+    }
+    .clip::after {
+      content: ""; width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid #3b4252;
+    }
+
+    /* Physical Paper Badge Card */
+    .badge-pass {
+      background: #ffffff;
+      color: #1a1e24;
+      border-radius: 16px 16px 0 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* Purple PCB accent edge visible on right */
+    .badge-pass::before {
+      content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 11px;
+      background: #49176d;
+      background-image: radial-gradient(#caa242 1px, transparent 1px);
+      background-size: 4px 4px;
+    }
+
+    .badge-pass-inner {
+      padding: 24px 22px 0 20px;
+    }
+
+    .badge-pass-header {
+      display: flex; align-items: center; gap: 7px;
+      font-family: var(--font-display);
+      font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em; color: #1e252b;
+      margin-bottom: 8px;
+    }
+    .badge-gh-icon { width: 18px; height: 18px; fill: #1e252b; }
+    .badge-pass-year { color: var(--ercot-teal); font-weight: 800; }
+
+    .badge-pass-divider {
+      height: 1.5px; background: #68d391; margin-bottom: 16px;
+      width: calc(100% - 4px);
+    }
+
+    .badge-pass-body {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding-bottom: 16px; min-height: 145px;
+    }
+    .pass-name-block { flex: 1; }
+    .pass-name {
+      font-family: var(--font-display);
+      font-size: 1.95rem; line-height: 1.05; font-weight: 800; color: #1a1e24;
+      letter-spacing: -0.03em; margin-bottom: 10px;
+    }
+    .pass-handle {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem; color: #3b4252; margin-bottom: 12px; font-weight: 600;
+    }
+    .pass-role {
+      font-size: 0.88rem; font-weight: 600; color: #2e3440; line-height: 1.3;
+    }
+    .pass-org {
+      font-size: 0.88rem; font-weight: 700; color: #1a1e24;
+    }
+
+    .pass-qr-block {
+      width: 72px; height: 72px; margin-left: 10px; flex-shrink: 0;
+      background: #fff; padding: 2px; border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    .pass-qr-block img { width: 100%; height: 100%; display: block; }
+
+    /* Blue "ATTENDEE" Bottom Strip */
+    .badge-attendee-strip {
+      background: #0091da;
+      height: 32px;
+      display: flex; align-items: center;
+      padding: 0 18px;
+      position: relative;
+      margin: 0 -22px 0 -20px;
+    }
+    .attendee-mark {
+      width: 3.5px; height: 16px; background: #d91b80;
+      position: absolute; left: 18px; border-radius: 1px;
+    }
+    .attendee-text {
+      font-family: var(--font-display);
+      font-size: 0.76rem; font-weight: 800; letter-spacing: 0.16em;
+      color: #0c1c2c; margin-left: 12px;
+    }
+
+    /* Lower Electronic Badge Device Attachment */
+    .badge-device {
+      background: rgba(22, 30, 44, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0 0 16px 16px;
+      padding: 14px 28px 14px 14px;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 10px 20px rgba(0,0,0,0.5);
+    }
+
+    /* Hardware Screws / Standoffs */
+    .screw {
+      position: absolute; width: 6px; height: 6px; border-radius: 50%;
+      background: #8892b0; border: 1px solid #1a2230;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .screw-tl { top: 7px; left: 7px; }
+    .screw-tr { top: 7px; right: 28px; }
+    .screw-bl { bottom: 7px; left: 7px; }
+    .screw-br { bottom: 7px; right: 28px; }
+
+    /* LCD Screen inside Bezel */
+    .device-screen-bezel {
+      background: #050810;
+      border: 2px solid #1f2a3a;
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.8);
+    }
+    .screen-header {
+      font-family: var(--font-display);
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--ercot-teal); text-shadow: 0 0 8px rgba(0, 171, 199, 0.4);
+      margin-bottom: 2px;
+    }
+    .screen-subtitle {
+      font-size: 0.52rem; font-weight: 700; letter-spacing: 0.14em;
+      color: #9ab0c7; margin-bottom: 8px; text-transform: uppercase;
+    }
+    .screen-portrait-wrap {
+      width: 96px; height: 96px; margin: 0 auto 8px;
+      border-radius: 8px; overflow: hidden;
+      border: 2px solid var(--ercot-teal);
+      box-shadow: 0 0 14px rgba(0, 171, 199, 0.35);
+      position: relative;
+    }
+    .screen-portrait-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    
+    .screen-url {
+      font-size: 0.65rem; font-weight: 750; color: #ffffff;
+      letter-spacing: 0.04em; margin-bottom: 2px;
+    }
+    .screen-control-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.52rem; font-weight: 700; color: var(--ercot-teal);
+      letter-spacing: 0.1em;
+    }
+
+    /* Hardware Buttons on Right Side of Casing */
+    .device-buttons {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .hw-btn {
+      width: 14px; height: 18px; background: #0c121a;
+      border: 1px solid #334155; border-radius: 3px;
+      display: grid; place-items: center; color: #64748b; font-size: 0.45rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    /* Featured Presentation Section */
+    .presentation-feature {
+      margin-top: clamp(48px, 7vh, 76px);
+    }
+    .presentation-banner {
+      background: linear-gradient(135deg, rgba(20, 28, 39, 0.95) 0%, rgba(13, 20, 30, 0.98) 100%);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--ercot-teal);
+      border-radius: 14px;
+      padding: clamp(24px, 4vw, 36px) clamp(22px, 4vw, 36px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 171, 199, 0.12);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+    .presentation-banner:hover {
+      border-color: var(--border-accent);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 171, 199, 0.16);
+    }
+    .presentation-header-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .presentation-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .presentation-pill {
+      background: rgba(0, 171, 199, 0.15); color: var(--ercot-teal);
+      border: 1px solid rgba(0, 171, 199, 0.35); font-size: 0.68rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px;
+      border-radius: 4px; font-family: var(--font-display);
+    }
+    .presentation-source {
+      color: var(--text-muted); font-size: 0.74rem; font-weight: 600;
+      letter-spacing: 0.06em; font-family: var(--font-display);
+    }
+    .presentation-format-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem; color: #a5b4fc; background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3); padding: 4px 10px; border-radius: 4px;
+      font-weight: 600; letter-spacing: 0.04em;
+    }
+    .presentation-main-grid {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+      align-items: center; gap: clamp(24px, 4vw, 44px);
+    }
+    .presentation-title {
+      font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+      font-weight: 800; line-height: 1.2; color: var(--text-white);
+      margin: 0 0 12px; letter-spacing: -0.02em;
+    }
+    .presentation-title span { color: var(--ercot-teal); }
+    .presentation-desc {
+      color: var(--text-muted); font-size: clamp(0.88rem, 1.2vw, 0.96rem);
+      line-height: 1.6; margin: 0 0 18px; max-width: 620px;
+    }
+    .presentation-topics {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .topic-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      color: #cbd5e1; font-size: 0.72rem; font-weight: 500; padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .topic-chip svg { color: var(--ercot-teal); }
+    .presentation-cta-wrap {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    }
+    .btn-presentation {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 100%; max-width: 290px; padding: 16px 20px; border-radius: 10px;
+      background: var(--ercot-teal); color: #07141f; text-decoration: none;
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+      box-shadow: 0 4px 16px rgba(0, 171, 199, 0.3); font-family: var(--font-display);
+    }
+    .btn-presentation:hover, .btn-presentation:focus-visible {
+      background: var(--ercot-teal-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(0, 171, 199, 0.45);
+      outline: none;
+    }
+    .btn-presentation-inner {
+      display: flex; align-items: center; gap: 14px; width: 100%;
+    }
+    .btn-presentation-icon {
+      width: 38px; height: 38px; border-radius: 8px;
+      background: rgba(7, 20, 31, 0.15); display: grid; place-items: center;
+      flex-shrink: 0; color: #07141f;
+    }
+    .btn-presentation-icon svg { width: 22px; height: 22px; }
+    .btn-presentation-text strong {
+      display: block; font-size: 0.98rem; font-weight: 750; letter-spacing: 0.01em; color: #07141f;
+    }
+    .btn-presentation-text small {
+      display: block; margin-top: 2px; font-size: 0.72rem; color: #003865; font-weight: 600;
+    }
+    .presentation-subtext {
+      color: var(--text-dark-muted); font-size: 0.72rem; font-family: var(--font-display);
+      text-align: right;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: clamp(36px, 5vh, 60px); padding: 20px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-dark-muted); font-size: 0.72rem; font-family: var(--font-display);
+    }
+    footer span:last-child { color: var(--text-muted); font-weight: 500; }
+    
+    @media (max-width: 760px) {
+      .shell { width: min(580px, calc(100% - 32px)); }
+      .topbar { min-height: 64px; }
+      .hero { grid-template-columns: 1fr; gap: 28px; }
+      .visual { grid-row: 1; }
+      .badge-assembly { width: min(88vw, 320px); }
+      .intro { max-width: 100%; }
+      main { padding-top: 20px; }
+      .btn-row { grid-template-columns: 1fr; }
+      .presentation-main-grid { grid-template-columns: 1fr; gap: 20px; }
+      .presentation-cta-wrap { align-items: stretch; width: 100%; }
+      .btn-presentation { max-width: 100%; }
+      .presentation-subtext { text-align: left; }
+      footer { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div style="background:#091019;border-bottom:1px solid #223040;padding:10px 22px;font-size:13px;color:#94a3b8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+    <span>Archived GitHub Universe &rsquo;26 profile snapshot</span>
+    <a href="../../" style="color:#00abc7;font-weight:600;text-decoration:none;">&larr; Return to gilberterik.github.io</a>
+  </div>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="../../" aria-label="Gilbert Erik Garcia home">
+        <img src="../../assets/texas-outline.svg" alt="Texas silhouette icon">
+        <span class="brand-title">GILBERT ERIK GARCIA</span>
+        <span class="brand-tag">ERCOT</span>
+      </a>
+      <div class="signal">
+        <span class="signal-dot"></span>
+        <span>Conference Delegate</span>
+      </div>
+    </header>
+    
+    <main id="main">
+      <section class="hero" aria-labelledby="name">
+        <div class="copy">
+          <div class="eyebrow">GitHub Universe 2026 · Fort Mason Center · San Francisco, CA</div>
+          <h1 id="name">Gilbert <span>Erik</span><br>Garcia</h1>
+          
+          <div class="role-badge">
+            <span>Solution Architect</span>
+            <span class="sep">/</span>
+            <strong>ERCOT</strong>
+            <span class="sep">·</span>
+            <span>Austin, TX</span>
+          </div>
+
+          <p class="intro">Great connecting at GitHub Universe. Save my contact details directly to your phone or reach out via email below.</p>
+
+          <div class="actions-cluster">
+            <!-- Primary CTA: Solid ERCOT Teal Business Button -->
+            <a class="btn-vcard" href="../../assets/erik-garcia.vcf" download="Gilbert-Erik-Garcia.vcf" aria-label="Add Gilbert Erik Garcia to contacts">
+              <div class="btn-vcard-body">
+                <div class="btn-vcard-icon" aria-hidden="true">
+                  <svg fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.765z" />
+                  </svg>
+                </div>
+                <div class="btn-vcard-text">
+                  <strong>Save to Contacts</strong>
+                  <small>Add to iPhone / Android address book</small>
+                </div>
+              </div>
+              <div class="btn-vcard-arrow" aria-hidden="true">↓</div>
+            </a>
+
+            <!-- Secondary Actions: Email & Copy -->
+            <div class="btn-row">
+              <a class="btn-secondary" href="mailto:erik.garcia@ercot.com?subject=GitHub%20Universe%202026%20%E2%80%94%20Great%20meeting%20you!&body=Hi%20Erik,%0A%0AGreat%20chatting%20at%20GitHub%20Universe.%0A%0A" aria-label="Send email to erik.garcia@ercot.com">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0017.25 4.5h-10.5A2.25 2.25 0 004.5 6.75m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                </svg>
+                <span>Email Erik</span>
+              </a>
+
+              <button class="btn-secondary" id="copy-btn" type="button" onclick="copyEmail()" aria-label="Copy email address to clipboard">
+                <svg id="copy-icon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                </svg>
+                <span id="copy-label">Copy Email</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="badge-note">
+            <img src="../../assets/texas-outline.svg" alt="">
+            <span><strong>GITHUB UNIVERSE 2026</strong> · SCAN VERIFIED · PROFILE FOUND</span>
+          </div>
+        </div>
+
+        <!-- ==========================================================================
+             AUTHENTIC GITHUB UNIVERSE BADGE REPLICA
+             ========================================================================== -->
+        <div class="visual" role="img" aria-label="Replica of GitHub Universe conference pass and electronic badge">
+          <div class="badge-assembly">
+            <!-- Top Bulldog Clips -->
+            <div class="badge-clips" aria-hidden="true">
+              <div class="clip clip-left"></div>
+              <div class="clip clip-right"></div>
+            </div>
+
+            <!-- Upper Physical Paper Pass -->
+            <div class="badge-pass">
+              <div class="badge-pass-inner">
+                <div class="badge-pass-header">
+                  <svg class="badge-gh-icon" viewBox="0 0 16 16">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                  </svg>
+                  <span>UNIVERSE<span class="badge-pass-year">'26</span></span>
+                </div>
+                <div class="badge-pass-divider"></div>
+
+                <div class="badge-pass-body">
+                  <div class="pass-name-block">
+                    <div class="pass-name">Erik<br>Garcia</div>
+                    <div class="pass-handle">@gilberterik</div>
+                    <div class="pass-role">Solution Architect</div>
+                    <div class="pass-org">ERCOT</div>
+                  </div>
+                  <div class="pass-qr-block">
+                    <img src="../../assets/badge-qr.svg" alt="Badge QR Code">
+                  </div>
+                </div>
+
+                <div class="badge-attendee-strip">
+                  <span class="attendee-mark"></span>
+                  <span class="attendee-text">ATTENDEE</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lower Electronic Badge Device -->
+            <div class="badge-device">
+              <span class="screw screw-tl"></span>
+              <span class="screw screw-tr"></span>
+              <span class="screw screw-bl"></span>
+              <span class="screw screw-br"></span>
+
+              <div class="device-screen-bezel">
+                <div class="screen-header">GILBERT ERIK GARCIA</div>
+                <div class="screen-subtitle">HELLO, I'M ERIK</div>
+                <div class="screen-portrait-wrap">
+                  <img src="../../assets/gilberterik_profile_160.jpg" alt="Gilbert Erik Garcia">
+                </div>
+                <div class="screen-url">gilberterik.github.io</div>
+                <div class="screen-control-hint">SELECT: HOLD QR</div>
+              </div>
+
+              <!-- Hardware buttons on the right edge -->
+              <div class="device-buttons" aria-hidden="true">
+                <div class="hw-btn">▲</div>
+                <div class="hw-btn">▼</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Presentation Section -->
+      <section class="presentation-feature" aria-labelledby="presentation-title">
+        <div class="presentation-banner">
+          <div class="presentation-header-row">
+            <div class="presentation-eyebrow">
+              <span class="presentation-pill">KEYNOTE BRIEF</span>
+              <span class="presentation-source">GitHub Universe 2026 Executive Review</span>
+            </div>
+            <div class="presentation-format-tag">Interactive Slide Deck</div>
+          </div>
+
+          <div class="presentation-main-grid">
+            <div class="presentation-info">
+              <h2 id="presentation-title" class="presentation-title">
+                Visual Summary Presentation: <span>The Agentic Era</span>
+              </h2>
+              <p class="presentation-desc">
+                An interactive architectural brief dissecting key announcements from GitHub Universe 2026 — including multi-model Copilot Fusion routing, cross-repository project continuity, sub-second lockless Git re-architecture for 45B actions, and governance guardrails.
+              </p>
+              <div class="presentation-topics">
+                <span class="topic-chip">
+                  <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12" aria-hidden="true"><path d="M9.504.43a1.5 1.5 0 0 1 1.06 1.06L9.626 5.5H14a1 1 0 0 1 .78 1.625l-7.5 9a1 1 0 0 1-1.784-.906l1.062-4.219H2.5a1 1 0 0 1-.84-1.547l7-9a1 1 0 0 1 .844-.469z"/></svg>
+                  Copilot Fusion
+                </span>
+                <span class="topic-chip">
+                  <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12" aria-hidden="true"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11zM2.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-11z"/></svg>
+                  Projects &amp; Continuity
+                </span>
+                <span class="topic-chip">
+                  <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12" aria-hidden="true"><path fill-rule="evenodd" d="M11.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zm-2.25.75a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.492 2.492 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25zM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM3.5 3.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0z"/></svg>
+                  Rebuilding Git
+                </span>
+                <span class="topic-chip">
+                  <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12" aria-hidden="true"><path fill-rule="evenodd" d="M7.467.133a1.75 1.75 0 0 1 1.066 0l5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.755a1.7 1.7 0 0 1-1.33 0c-2.447-.942-4.049-2.257-5.032-3.755C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667l5.25-1.68z"/></svg>
+                  Quality &amp; Governance
+                </span>
+              </div>
+            </div>
+
+            <div class="presentation-cta-wrap">
+              <a class="btn-presentation" href="https://gilberterik.github.io/github-universe-2026-review/presentations/03-visual-summary/#/" target="_blank" rel="noopener noreferrer" aria-label="Launch GitHub Universe 2026 Visual Summary Presentation (opens in new tab)">
+                <div class="btn-presentation-inner">
+                  <span class="btn-presentation-icon" aria-hidden="true">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25l3-3m0 0l3 3m-3-3v7.5" />
+                    </svg>
+                  </span>
+                  <div class="btn-presentation-text">
+                    <strong>Launch Visual Summary</strong>
+                    <small>Full Presentation Deck ↗</small>
+                  </div>
+                </div>
+              </a>
+              <span class="presentation-subtext">Part 3: Executive Visual Summary</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>Electric Reliability Council of Texas (ERCOT)</span>
+        <span>erik.garcia@ercot.com</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function copyEmail() {
+      const email = 'erik.garcia@ercot.com';
+      const label = document.getElementById('copy-label');
+      const btn = document.getElementById('copy-btn');
+      
+      const onSuccess = () => {
+        label.textContent = 'Copied to Clipboard!';
+        btn.style.borderColor = 'var(--ercot-teal)';
+        btn.style.color = 'var(--ercot-teal)';
+        btn.style.boxShadow = '0 0 14px rgba(0, 171, 199, 0.25)';
+        setTimeout(() => {
+          label.textContent = 'Copy Email';
+          btn.style.borderColor = '';
+          btn.style.color = '';
+          btn.style.boxShadow = '';
+        }, 2200);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(onSuccess).catch(() => fallbackCopy(email, onSuccess));
+      } else {
+        fallbackCopy(email, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        cb();
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>

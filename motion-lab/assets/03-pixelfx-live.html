@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pixelfx Live Sprite Player</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d111a;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 12px;
+      gap: 10px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: #151b28;
+      border: 1px solid #263147;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    button:hover:not(.active) { background: #273549; }
+    .controls { display: flex; gap: 10px; align-items: center; font-size: 12px; color: #94a3b8; }
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #182032 0%, #0b0f17 100%);
+      border: 1px solid #263147;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage.checker {
+      background-image:
+        linear-gradient(45deg, #1b2232 25%, transparent 25%),
+        linear-gradient(-45deg, #1b2232 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1b2232 75%),
+        linear-gradient(-45deg, transparent 75%, #1b2232 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #111622;
+    }
+    canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    .hud {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      font-size: 11px;
+      color: #94a3b8;
+      background: rgba(13, 17, 26, 0.78);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="tabs" id="tabs"></div>
+    <div class="controls">
+      <button id="playBtn">Pause</button>
+      <button id="bgBtn">Checker</button>
+      <label>Speed <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1" /> <span id="speedVal">1x</span></label>
+      <label>Zoom <input id="zoom" type="range" min="1" max="4" step="1" value="2" /> <span id="zoomVal">2x</span></label>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud" id="hud">Loading...</div>
+  </div>
+  <script>
+    const EFFECTS = [
+      { id: "campfire", label: "Campfire" },
+      { id: "frost-nova", label: "Frost Nova" },
+      { id: "plasma-ball", label: "Plasma Ball" },
+      { id: "plasma-explosion", label: "Plasma Explosion" },
+    ];
+    const cache = {};
+    let current = EFFECTS[0].id;
+    let playing = true;
+    let speed = 1;
+    let zoom = 2;
+    let frameIdx = 0;
+    let acc = 0;
+    let lastTs = performance.now();
+
+    const cv = document.getElementById("cv");
+    const ctx = cv.getContext("2d");
+    const hud = document.getElementById("hud");
+    const tabsEl = document.getElementById("tabs");
+    const stage = document.getElementById("stage");
+
+    EFFECTS.forEach((fx) => {
+      const btn = document.createElement("button");
+      btn.textContent = fx.label;
+      btn.dataset.id = fx.id;
+      btn.onclick = () => selectEffect(fx.id);
+      tabsEl.appendChild(btn);
+    });
+
+    async function loadEffect(id) {
+      if (cache[id]) return cache[id];
+      const meta = await fetch(`./pixelfx/${id}.json`).then((r) => r.json());
+      const img = new Image();
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = rej;
+        img.src = `./pixelfx/${id}.png`;
+      });
+      cache[id] = { meta, img };
+      return cache[id];
+    }
+
+    async function selectEffect(id) {
+      current = id;
+      frameIdx = 0;
+      acc = 0;
+      Array.from(tabsEl.children).forEach((b) => b.classList.toggle("active", b.dataset.id === id));
+      await loadEffect(id);
+      renderFrame();
+    }
+
+    function renderFrame() {
+      const entry = cache[current];
+      if (!entry) return;
+      const { meta, img } = entry;
+      const f = meta.frames[frameIdx % meta.frames.length];
+      const { x, y, w, h } = f.frame;
+      cv.width = w * zoom;
+      cv.height = h * zoom;
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, x, y, w, h, 0, 0, cv.width, cv.height);
+      const pxMeta = meta.meta.pixelfx;
+      hud.textContent = `${pxMeta.id} | frame ${(frameIdx % meta.frames.length) + 1}/${meta.frames.length} | ${w}x${h}px @ ${pxMeta.fps}fps`;
+    }
+
+    function loop(now) {
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      const entry = cache[current];
+      if (playing && entry) {
+        const fps = entry.meta.meta.pixelfx.fps * speed;
+        acc += dt;
+        const step = 1 / fps;
+        if (acc >= step) {
+          const advance = Math.floor(acc / step);
+          acc -= advance * step;
+          frameIdx = (frameIdx + advance) % entry.meta.frames.length;
+          renderFrame();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById("playBtn").onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? "Pause" : "Play";
+    };
+    document.getElementById("bgBtn").onclick = () => stage.classList.toggle("checker");
+    document.getElementById("speed").oninput = (e) => {
+      speed = parseFloat(e.target.value);
+      document.getElementById("speedVal").textContent = `${speed}x`;
+    };
+    document.getElementById("zoom").oninput = (e) => {
+      zoom = parseInt(e.target.value, 10);
+      document.getElementById("zoomVal").textContent = `${zoom}x`;
+      renderFrame();
+    };
+
+    selectEffect(EFFECTS[0].id).then(() => requestAnimationFrame(loop));
+  </script>
+</body>
+</html>

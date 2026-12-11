@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>Escape the Chat Bubble — Visual Git &amp; Surgical AI | gilberterik.github.io</title>
+  <meta name="description" content="Two focused 20-minute micro-courses for moving documents and prototypes out of long AI chat threads into living Git repos and side-by-side diffs." />
+  <link rel="icon" href="../assets/texas-outline.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .sim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-top: 22px;
+    }
+    .sim-toggle {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sim-btn {
+      background: var(--bg-elevated);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-btn.active {
+      background: var(--cyan);
+      color: #0b101b;
+      border-color: var(--cyan);
+    }
+    .diff-box {
+      background: #090e19;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    .diff-del {
+      display: block;
+      background: rgba(251, 113, 133, 0.14);
+      color: #fda4af;
+      padding: 2px 8px;
+      border-left: 3px solid var(--rose);
+    }
+    .diff-add {
+      display: block;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      padding: 2px 8px;
+      border-left: 3px solid var(--pine);
+    }
+    .diff-ctx {
+      display: block;
+      color: var(--muted);
+      padding: 2px 8px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin: 16px 0;
+    }
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.ref-table th, table.ref-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    table.ref-table th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--bg-elevated);
+    }
+    table.ref-table tr:last-child td { border-bottom: none; }
+    .step-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--amber);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    pre.prompt-pre {
+      margin: 0;
+      background: #090e19;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.81rem;
+      color: var(--text-soft);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="site-nav-inner">
+      <a class="nav-brand" href="../">
+        <img src="../assets/texas-outline.svg" alt="Texas silhouette" />
+        <span>gilberterik.github.io</span>
+        <span class="nav-season">AI Craft</span>
+      </a>
+      <div class="nav-links">
+        <a href="../">Home</a>
+        <a href="../kitchen/">Kitchen</a>
+        <a href="../#puzzles">Puzzles</a>
+        <a href="../board-games/">Board Games</a>
+        <a href="../motion-lab/">Motion Lab</a>
+        <a class="active" href="./">AI Craft</a>
+        <a href="../archive/github-universe/">Archive</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container page-main">
+    <header class="page-header">
+      <div class="eyebrow eyebrow-cyan">Two 20-Minute Micro-Courses &bull; Zero Terminal Required</div>
+      <h1>Escape the Chat Bubble</h1>
+      <p class="lead">
+        Stop rewriting 600-line documents inside 40-turn browser AI threads. Move your work to a local folder in VS Code, track snapshots visually, and use side-by-side Git diffs as your personal proofreader.
+      </p>
+    </header>
+
+    <section class="grid-3" aria-label="Common chat bubble traps">
+      <article class="card">
+        <span class="badge badge-rose">Trap 01</span>
+        <h3>The Regeneration Trap</h3>
+        <p>Ask for a one-word typo fix or button color tweak and the chat box streams the entire 600-line file again from scratch.</p>
+      </article>
+      <article class="card">
+        <span class="badge badge-amber">Trap 02</span>
+        <h3>Quiet Context Drift</h3>
+        <p>Around turn 25, the model silently drops a critical paragraph, swaps a style, or truncates halfway through your table.</p>
+      </article>
+      <article class="card">
+        <span class="badge badge-cyan">Trap 03</span>
+        <h3>Artifact Scattering</h3>
+        <p>Your best drafts live trapped across dozens of browser tabs with no clean history, rollback button, or proof of what changed.</p>
+      </article>
+    </section>
+
+    <section class="sim-card" aria-labelledby="sim-title">
+      <div class="section-head" style="margin-bottom: 10px;">
+        <h2 id="sim-title">Old Chatbox Habit vs. Surgical Diff Proofreading</h2>
+        <span class="section-note">Interactive comparison</span>
+      </div>
+      <div class="sim-toggle" role="tablist">
+        <button class="sim-btn active" data-view="surgical" type="button">Surgical AI + Visual Diff (2 sec)</button>
+        <button class="sim-btn" data-view="chatbox" type="button">Old Chatbox Regeneration (45 sec)</button>
+      </div>
+      <div id="simOutput"></div>
+    </section>
+
+    <section class="section" aria-labelledby="c1-title">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Course 1 &bull; 20 Minutes</div>
+          <h2 id="c1-title">Visual Git in VS Code (Zero Command Line)</h2>
+        </div>
+        <span class="badge badge-pine">Absolute Beginner</span>
+      </div>
+      <p class="lead" style="margin-bottom: 16px;">
+        Open the <strong>Source Control</strong> tab in VS Code (<code>Ctrl+Shift+G</code>). Everything you need comes down to four buttons:
+      </p>
+
+      <div class="table-wrap">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Button / Icon</th>
+              <th>Where It Lives</th>
+              <th>What It Actually Means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Initialize Repository</strong></td>
+              <td>Middle of Source Control panel</td>
+              <td>Turns your ordinary desk folder into a snapshot-tracked workspace with one click.</td>
+            </tr>
+            <tr>
+              <td><strong>Stage (<code>+</code>)</strong></td>
+              <td>Hover over a file under Changes</td>
+              <td>Places your edited document into the outgoing envelope for the next snapshot.</td>
+            </tr>
+            <tr>
+              <td><strong>Commit (<code>✓</code>)</strong></td>
+              <td>Top of Source Control panel</td>
+              <td>Seals the envelope with a short note (e.g., <em>&ldquo;drafted overview&rdquo;</em>) and timestamps it.</td>
+            </tr>
+            <tr>
+              <td><strong>Publish / Sync Changes</strong></td>
+              <td>Blue button at the bottom</td>
+              <td>Backs up your local snapshots safely to a private or public GitHub repo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="step-list">
+        <div class="step-card">
+          <span class="step-num">Step 01</span>
+          <h3>Open a Local Folder</h3>
+          <p>Create a folder on your computer and open it via <strong>File &gt; Open Folder</strong> in VS Code.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">Step 02</span>
+          <h3>Click Initialize Repository</h3>
+          <p>Switch to Source Control (<code>Ctrl+Shift+G</code>) and click the blue button once.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">Step 03</span>
+          <h3>Save &amp; Seal Snapshot #1</h3>
+          <p>Create <code>README.md</code>, save (<code>Ctrl+S</code>), click <code>+</code> to stage, add a note, and click <strong>Commit</strong>.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">Step 04</span>
+          <h3>Inspect Visual Diff &amp; Publish</h3>
+          <p>Edit a line, click the file in Changes to see Red vs. Green side-by-side, commit, and hit <strong>Publish Branch</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="c2-title">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow eyebrow-cyan">Course 2 &bull; 20 Minutes</div>
+          <h2 id="c2-title">Surgical AI — Stop Regenerating, Start Diffing</h2>
+        </div>
+        <span class="badge badge-cyan">Practical Workflow</span>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 22px;">
+        <article class="card">
+          <span class="badge badge-amber">Rule 1</span>
+          <h3>Snippet In, Snippet Out</h3>
+          <p>If only 10 lines need work, never paste or ask for 500 lines back. Isolate the exact block you want revised.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-pine">Rule 2</span>
+          <h3>The Diff Is Your Proofreader</h3>
+          <p>Never trust an AI paste blindly. Glance at VS Code&rsquo;s red/green split view to catch sneaky unrequested edits.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-cyan">Rule 3</span>
+          <h3>One Logical Change = One Commit</h3>
+          <p>Commit immediately after approving an edit so your rollback point is always crisp and one click away.</p>
+        </article>
+      </div>
+
+      <h3 style="margin-bottom: 12px;">Copy-Ready Surgical Prompt Patterns</h3>
+      <div class="grid-2">
+        <article class="prompt-card">
+          <div class="prompt-head">
+            <strong>1. Replace Only This Snippet</strong>
+            <button class="btn btn-sm copy-btn" data-target="p1" type="button">Copy Prompt</button>
+          </div>
+          <pre class="prompt-pre" id="p1">I have a specific section of a document that needs revision.
+
+Here is the exact existing snippet:
+```[language]
+[PASTE EXISTING 10-20 LINES]
+```
+
+Request: [Describe the exact change you want.]
+
+Constraint: Return ONLY the revised snippet replacement. Do NOT write conversational filler, explanations, or rewrite the rest of the document.</pre>
+        </article>
+
+        <article class="prompt-card">
+          <div class="prompt-head">
+            <strong>2. HTML Component Tweak</strong>
+            <button class="btn btn-sm copy-btn" data-target="p2" type="button">Copy Prompt</button>
+          </div>
+          <pre class="prompt-pre" id="p2">In our HTML file, I want to modify ONLY the `&lt;section class="hero"&gt;` block.
+
+Here is the current block:
+```html
+[PASTE CURRENT HERO SECTION]
+```
+
+Please apply the following changes:
+1. Change the CTA button background to `#059669` (emerald green).
+2. Change the button copy to "Get Started Free &rarr;".
+
+Output ONLY the revised `&lt;section class="hero"&gt;...&lt;/section&gt;` block so I can paste it directly into my editor.</pre>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>From Chat Bubble to Living Repo &bull; Erik&rsquo;s AI Craft Notes</span>
+      <div class="footer-links">
+        <a href="../">&larr; Back to Home</a>
+        <a href="../kitchen/">Winter 2026–27 Kitchen</a>
+        <a href="../board-games/">Board Games</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const views = {
+        surgical: `
+          <p style="color:var(--text-soft);margin:0 0 12px;font-size:0.94rem;">
+            <strong>Workflow:</strong> Send 8 lines &rarr; get 8 lines back in 2 seconds &rarr; paste &amp; press <code>Ctrl+S</code> &rarr; inspect the exact red/green proofread diff in VS Code:
+          </p>
+          <div class="diff-box">
+            <span class="diff-ctx">  &lt;section class="hero"&gt;</span>
+            <span class="diff-ctx">    &lt;h1&gt;Ship calmer documents.&lt;/h1&gt;</span>
+            <span class="diff-del">-   &lt;a class="cta" style="background:#2563eb"&gt;Learn More&lt;/a&gt;</span>
+            <span class="diff-add">+   &lt;a class="cta" style="background:#059669"&gt;Get Started Free &amp;rarr;&lt;/a&gt;</span>
+            <span class="diff-ctx">  &lt;/section&gt;</span>
+          </div>
+        `,
+        chatbox: `
+          <p style="color:var(--text-soft);margin:0 0 12px;font-size:0.94rem;">
+            <strong>Workflow:</strong> Ask &ldquo;make the button emerald green&rdquo; in a 40-message chat thread &rarr; wait 45 seconds while the AI streams all 600 lines again &rarr; squint to see if it accidentally dropped your footer or rewrote Section 3:
+          </p>
+          <div class="diff-box">
+            <span class="diff-ctx">  [Streaming line 1 of 600...]</span>
+            <span class="diff-ctx">  [Streaming line 240 of 600...]</span>
+            <span class="diff-del">- Wait—why did it rewrite my pricing table from memory?!</span>
+            <span class="diff-del">- Output truncated at line 512. Please type "continue".</span>
+          </div>
+        `
+      };
+
+      const simOut = document.getElementById('simOutput');
+      const simBtns = document.querySelectorAll('.sim-btn');
+      function setView(key) {
+        simOut.innerHTML = views[key];
+        simBtns.forEach(b => b.classList.toggle('active', b.dataset.view === key));
+      }
+      simBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+      setView('surgical');
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const txt = document.getElementById(btn.dataset.target).textContent;
+          navigator.clipboard.writeText(txt).then(() => {
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = orig; }, 1600);
+          }).catch(() => {});
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

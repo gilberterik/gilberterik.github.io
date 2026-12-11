@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="../assets/texas-outline.svg" type="image/svg+xml" />
+  <title>Motion & Physics Sketchbook | gilberterik.github.io</title>
+  <style>
+    :root {
+      --bg: #080c16;
+      --panel: #101726;
+      --panel-2: #161f33;
+      --border: #25324b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 20% 0%, #121c33 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      padding: 28px 24px 64px;
+    }
+    .container { max-width: 1360px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 6px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .card.wide { grid-column: 1 / -1; }
+    .card-head {
+      padding: 16px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid rgba(37, 50, 75, 0.55);
+    }
+    .num {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .card-title { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .repo-tag {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .media-box {
+      background: #060911;
+      position: relative;
+      width: 100%;
+    }
+    video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #060911;
+    }
+    iframe {
+      width: 100%;
+      border: 0;
+      display: block;
+      background: #090e1a;
+    }
+    .card-body {
+      padding: 14px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .desc { color: #cbd5e1; font-size: 13.5px; }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .meta-chip {
+      background: rgba(22, 31, 51, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    a.btn, button.btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    a.btn:hover, button.btn:hover { border-color: var(--accent); color: var(--accent); }
+    .split-media {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+    }
+    .split-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      aspect-ratio: 16 / 9;
+    }
+    details {
+      background: #0b101b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    pre {
+      margin-top: 8px;
+      max-height: 220px;
+      overflow: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .top-nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: var(--text); }
+    .top-nav-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text) !important; }
+    .top-nav-brand img { width: 18px; height: 18px; }
+    .top-nav-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      .split-media { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="Site navigation">
+      <a class="top-nav-brand" href="../">
+        <img src="../assets/texas-outline.svg" alt="Texas silhouette" />
+        <span>&larr; gilberterik.github.io</span>
+      </a>
+      <div class="top-nav-links">
+        <a href="../kitchen/">Kitchen</a>
+        <a href="../tools/cant-stop/">Can&rsquo;t Stop</a>
+        <a href="../tools/wordle/">Wordle</a>
+        <a href="../tools/pips/">Pips</a>
+        <a href="../board-games/">Board Games</a>
+        <a href="../escape-the-chat-bubble/">AI Craft</a>
+      </div>
+    </nav>
+    <header>
+      <div>
+        <h1>Motion Graphics Lab — 7-Repo Testbed</h1>
+        <p class="subtitle">7 motion-graphics, audio, 3D, and physics frameworks — live WebGL/Canvas demos + rendered reels.</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill"><span class="dot"></span> 7/7 Frameworks Verified</span>
+        <span class="pill">H.264 yuv420p + Live WebGL/Canvas</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 01 Lemo Opuscar -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="num">Repo 01 · Code Film Studio</div>
+            <div class="card-title">Lemo Opuscar — Red Paper-cut</div>
+          </div>
+          <span class="repo-tag">lemomo-ai/lemo-opuscar</span>
+        </div>
+        <div class="media-box">
+          <video controls loop muted autoplay playsinline src="assets/01-lemo-opuscar.mp4"></video>
+        </div>
+        <div class="card-body">
+          <p class="desc">Rendered via Lemo Opuscar's headless Playwright pipeline using its real <code>papercut-red</code> paper texture, 8-fold <em>Tuanhua</em> rosette, and 12 fps cut-out motion.</p>
+          <div class="meta-strip" id="lemo-meta">
+            <span class="meta-chip">Loading metadata...</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 Manim -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="num">Repo 02 · Math &amp; Science Animation</div>
+            <div class="card-title">Manim — Fourier Epicycles</div>
+          </div>
+          <span class="repo-tag">ManimCommunity/manim</span>
+        </div>
+        <div class="media-box">
+          <video controls loop muted autoplay playsinline src="assets/02-manim.mp4"></video>
+        </div>
+        <div class="card-body">
+          <p class="desc">Programmatic 7-harmonic Fourier series square-wave synthesis with rotating phasor circles, ValueTracker phase sweep, and real-time curve tracing (zero-LaTeX vector build).</p>
+          <div class="meta-strip">
+            <span class="meta-chip">1280x720 @ 30fps</span>
+            <span class="meta-chip">Manim v0.22.1</span>
+            <span class="meta-chip">Python 3.13</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 pixelfx -->
+      <article class="card wide">
+        <div class="card-head">
+          <div>
+            <div class="num">Repo 03 · Procedural Pixel Art VFX</div>
+            <div class="card-title">pixelfx — Sprite Sheets, Montage &amp; Live Player</div>
+          </div>
+          <span class="repo-tag">patch-gg/pixelfx</span>
+        </div>
+        <div class="split-media">
+          <video controls loop muted autoplay playsinline src="assets/03-pixelfx-montage.mp4"></video>
+          <iframe src="assets/03-pixelfx-live.html" title="pixelfx live player" style="height: 100%; min-height: 360px;"></iframe>
+        </div>
+        <div class="card-body">
+          <p class="desc">Left: nearest-neighbor 2x2 MP4 montage. Right: live sprite-sheet player driven by Aseprite-style JSON exports generated via <code>node tools/render.mjs --sheet</code>.</p>
+          <div class="actions">
+            <a class="btn" href="assets/03-pixelfx-live.html" target="_blank">Open Live Player</a>
+            <a class="btn" href="assets/pixelfx/campfire.png" target="_blank">campfire.png</a>
+            <a class="btn" href="assets/pixelfx/frost-nova.png" target="_blank">frost-nova.png</a>
+            <a class="btn" href="assets/pixelfx/plasma-ball.png" target="_blank">plasma-ball.png</a>
+            <a class="btn" href="assets/pixelfx/plasma-explosion.png" target="_blank">plasma-explosion.png</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 Librosa -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="num">Repo 04 · Audio &amp; Beat Analysis</div>
+            <div class="card-title">Librosa — Beat-Synced Visualizer</div>
+          </div>
+          <span class="repo-tag">librosa/librosa</span>
+        </div>
+        <div class="media-box">
+          <video controls playsinline src="assets/04-librosa-beats.mp4"></video>
+        </div>
+        <div class="card-body">
+          <p class="desc">Unmute audio to hear the synthesized 124 BPM track! Palette cuts, pulsing rings, and 32 mel-spectrogram bars lock directly to <code>librosa.beat.beat_track</code> and <code>onset_detect</code>.</p>
+          <div class="meta-strip" id="librosa-meta">
+            <span class="meta-chip">Loading beat JSON...</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 Video ShotCraft -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="num">Repo 05 · Remotion Promo Studio</div>
+            <div class="card-title">Video ShotCraft — Lab Promo</div>
+          </div>
+          <span class="repo-tag">Vincentwei1021/video-shotcraft</span>
+        </div>
+        <div class="media-box">
+          <video controls loop muted autoplay playsinline src="assets/05-shotcraft.mp4"></video>
+        </div>
+        <div class="card-body">
+          <p class="desc">Built in Remotion using ShotCraft's <code>PaperTitleCard</code>, <code>DigitRoll</code>, <code>FlashCut</code>, and a 2.5D <code>card-flip-reveal</code> sequence.</p>
+          <div class="meta-strip" id="shotcraft-meta">
+            <span class="meta-chip">Loading recipe metadata...</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 Blender MCP -->
+      <article class="card wide">
+        <div class="card-head">
+          <div>
+            <div class="num">Repo 06 · Live Socket 3D Control</div>
+            <div class="card-title">Blender MCP — Socket-Driven EEVEE Turntable</div>
+          </div>
+          <span class="repo-tag">ahujasid/mcp-for-blender</span>
+        </div>
+        <div class="split-media">
+          <video controls loop muted autoplay playsinline src="assets/06-blender-mcp.mp4"></video>
+          <img src="assets/06-blender-mcp.png" alt="Blender MCP Keyframe Still" />
+        </div>
+        <div class="card-body">
+          <p class="desc">Blender 4.4 launched with <code>addon.py</code> listening on TCP <code>127.0.0.1:9876</code>. Python's <code>BlenderConnection</code> sent <code>get_scene_info</code> and <code>execute_code</code> payloads to build and render this 3D scene live.</p>
+          <details>
+            <summary>Inspect Live MCP JSON-RPC Transcript</summary>
+            <pre id="blender-log">Loading transcript...</pre>
+          </details>
+        </div>
+      </article>
+
+      <!-- 07 React Three Rapier -->
+      <article class="card wide">
+        <div class="card-head">
+          <div>
+            <div class="num">Repo 07 · Real-Time 3D Physics</div>
+            <div class="card-title">React Three Rapier — Interactive Collision Sandbox</div>
+          </div>
+          <span class="repo-tag">pmndrs/react-three-rapier</span>
+        </div>
+        <div class="media-box">
+          <iframe src="assets/07-rapier/index.html" title="React Three Rapier Physics Playground" style="height: 520px;"></iframe>
+        </div>
+        <div class="card-body">
+          <p class="desc">Live Rust/WASM Rapier rigid-body simulation inside React Three Fiber. Drag to orbit, drop shapes, cycle Earth/Moon/Micro-G gravity, and watch live <code>onCollisionEnter</code> counts.</p>
+          <div class="actions">
+            <a class="btn" href="assets/07-rapier/index.html" target="_blank">Open Fullscreen Playground</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    fetch('assets/01-lemo-opuscar-meta.json').then(r => r.json()).then(d => {
+      document.getElementById('lemo-meta').innerHTML =
+        `<span class="meta-chip">Style: ${d.styleName} (#${d.styleNumber}/${d.documentedCount})</span>` +
+        `<span class="meta-chip">${d.resolution} @ ${d.fps}fps</span>` +
+        `<span class="meta-chip">${d.durationSec}s</span>`;
+    }).catch(() => {});
+
+    fetch('assets/04-librosa-beats.json').then(r => r.json()).then(d => {
+      document.getElementById('librosa-meta').innerHTML =
+        `<span class="meta-chip">Detected: ${d.tempo_bpm} BPM (Source: ${d.source_bpm})</span>` +
+        `<span class="meta-chip">Beats: ${d.beat_count}</span>` +
+        `<span class="meta-chip">Onsets: ${d.onset_count}</span>` +
+        `<span class="meta-chip">${d.duration_sec}s</span>`;
+    }).catch(() => {});
+
+    fetch('assets/05-shotcraft-meta.json').then(r => r.json()).then(d => {
+      document.getElementById('shotcraft-meta').innerHTML =
+        `<span class="meta-chip">Library: ${d.cardCount} cards / ${d.styleCount} previews</span>` +
+        `<span class="meta-chip">${d.resolution} @ ${d.fps}fps</span>` +
+        `<span class="meta-chip">${d.durationSec}s</span>`;
+    }).catch(() => {});
+
+    fetch('assets/06-blender-mcp-log.json').then(r => r.json()).then(d => {
+      const compact = d.map(entry => ({
+        step: entry.step,
+        type: entry.type,
+        status: entry.status,
+        elapsed_sec: entry.elapsed_sec,
+        result_keys: entry.response && entry.response.result ? Object.keys(entry.response.result) : []
+      }));
+      document.getElementById('blender-log').textContent = JSON.stringify(compact, null, 2);
+    }).catch(() => {});
+  </script>
+</body>
+</html>
